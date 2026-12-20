@@ -1,0 +1,60 @@
+/dts-v1/;
+
+/ {
+    description = "Lab 01 Signed FIT Image - QEMU AArch64 Verified Boot (RSA-2048 / SHA-256)";
+    #address-cells = <1>;
+
+    images {
+        kernel-1 {
+            description = "ARM64 Linux Kernel (gzip-compressed Image)";
+            data = /incbin/("../build/Image.gz");
+            type = "kernel";
+            arch = "arm64";
+            os = "linux";
+            compression = "gzip";
+            load = <0x40400000>;
+            entry = <0x40400000>;
+            hash-1 {
+                algo = "sha256";
+            };
+        };
+
+        fdt-1 {
+            description = "QEMU AArch64 virt Flattened Device Tree";
+            data = /incbin/("../build/virt-kernel.dtb");
+            type = "flat_dt";
+            arch = "arm64";
+            compression = "none";
+            hash-1 {
+                algo = "sha256";
+            };
+        };
+
+        ramdisk-1 {
+            description = "Minimal BusyBox ARM64 Initramfs";
+            data = /incbin/("../build/initramfs.cpio.gz");
+            type = "ramdisk";
+            arch = "arm64";
+            os = "linux";
+            compression = "none";
+            hash-1 {
+                algo = "sha256";
+            };
+        };
+    };
+
+    configurations {
+        default = "conf-1";
+        conf-1 {
+            description = "Signed Boot Configuration (Kernel + DTB + Initramfs)";
+            kernel = "kernel-1";
+            fdt = "fdt-1";
+            ramdisk = "ramdisk-1";
+            signature-1 {
+                algo = "sha256,rsa2048";
+                key-name-hint = "dev";
+                sign-images = "fdt", "kernel", "ramdisk";
+            };
+        };
+    };
+};

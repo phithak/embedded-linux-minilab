@@ -1,0 +1,527 @@
+========================================================================
+LAB 01 VERIFICATION LOG - U-Boot FIT Verified Boot (QEMU AArch64 virt)
+Timestamp (UTC): 2026-12-19 09:59:54 UTC
+BIOS: u-boot.bin | External DTB arg: virt-verified.dtb
+========================================================================
+
+--- CHECK 0: Control FDT /signature Inspection [PASS] ---
+
+
+U-Boot 2025.01 (Dec 19 2026 - 16:49:27 +0700)
+
+DRAM:  1 GiB
+Core:  51 devices, 14 uclasses, devicetree: board
+Flash: 64 MiB
+Loading Environment from Flash... *** Warning - bad CRC, using default environment
+
+In:    serial,usbkbd
+Out:   serial,vidconsole
+Err:   serial,vidconsole
+No USB controllers found
+Net:   eth0: virtio-net#32
+[?25h
+starting USB...
+No USB controllers found
+Hit any key to stop autoboot:  2  0 
+=> version
+U-Boot 2025.01 (Dec 19 2026 - 16:49:27 +0700)
+
+=> fdt addr $fdtcontroladdr
+Working FDT set to 7e47f7d0
+=> fdt print /signature
+signature {
+	key-dev {
+		required = "conf";
+		algo = "sha256,rsa2048";
+		rsa,r-squared = <0xb1a85beb 0x4afbfd09 0xc5e52f9a 0x8c6df5f0 0xf91e12ce 0xfebb44e9 0x65ee36b6 0xe6e0e0e8 0xac0b828c 0xaa05bd02 0x3edf49dd 0xa01d4118 0xae2b2654 0x43030dcc 0x9abb3678 0xdaf5bc7b 0x74c1f0a9 0x4c27698a 0x61d9e2dd 0x43b749ec 0x534f106b 0x514db799 0x5007fe27 0xc2ad4f41 0x61c70af0 0x6bcd8cc4 0x02c81af2 0x58037d9f 0xf0bba821 0x5c5a9195 0x28561521 0x53c0cc43 0x9e6ef36e 0x6834c208 0x82865c31 0xc68f3c41 0x7c8bf18b 0x17385523 0xeb97a2cd 0xf668ac1e 0xbbee223b 0x974d5fc5 0x6773130b 0x31299ff6 0xc9412ddd 0x818e6a6d 0xfd183b0b 0x02b5598c 0xdc8d8025 0xd8f6c887 0x1e564f5d 0x8102bf24 0x0b04ab55 0xe135e2ed 0x56b859ab 0x6da3bd86 0x410d59af 0x64dfeed9 0x8688916c 0x131332c4 0xac669bb2 0xee9019c4 0xbb73969f 0x88b55f1a>;
+		rsa,modulus = <0xbb66feb2 0x3f7e2965 0x26d536f1 0x84959263 0xd5c34e70 0x3e22b461 0x7b261cb4 0x04fc8f51 0x7ecfc94f 0x542b03e7 0x4fe8cd1d 0x43a38ad0 0x672f72a9 0x226587df 0x8769190e 0x3050e854 0xaddb92a1 0x92469bda 0x2aa671bb 0xe25b2404 0x8bea1b6b 0x7336c854 0x4a16f54b 0x20d4b610 0xd5f52334 0x696fc1f2 0xe7ee3016 0xd9e664cd 0xd7ab8059 0x790eaf0f 0xe884cc9a 0xb86b292f 0x518dd9f0 0x558be908 0x1d481f57 0x74d65daf 0x24746078 0xe74b6ffe 0xa4d3efc4 0x378bb3b8 0x515567e2 0x5dbe4b1f 0x04d42ce9 0xcce06e82 0xd713ea79 0xe9612da0 0x9c499e46 0x0a91eb54 0xb2fafa06 0xabc4adfa 0x8c53bc38 0x859cb452 0xbc040241 0xe4cf1790 0x7fe5977e 0x241acdd8 0x84f8c043 0x76e8e83b 0xae934b72 0x9764eafb 0x763f59eb 0xa50c6b7e 0x4628bc0d 0x1051bc09>;
+		rsa,exponent = <0x00000000 0x00010001>;
+		rsa,n0-inverse = <0xffef6dc7>;
+		rsa,num-bits = <0x00000800>;
+		key-name-hint = "dev";
+	};
+};
+=> 
+
+--- TEST 1: Positive Verified Boot (Signed fitImage) [PASS] ---
+Assertions: sig_ok=True, kernel_booted=True, init_marker=True
+
+
+U-Boot 2025.01 (Dec 19 2026 - 16:49:27 +0700)
+
+DRAM:  1 GiB
+Core:  51 devices, 14 uclasses, devicetree: board
+Flash: 64 MiB
+Loading Environment from Flash... *** Warning - bad CRC, using default environment
+
+In:    serial,usbkbd
+Out:   serial,vidconsole
+Err:   serial,vidconsole
+No USB controllers found
+Net:   eth0: virtio-net#32
+[?25h
+starting USB...
+No USB controllers found
+Hit any key to stop autoboot:  2  0 
+=> setenv bootargs "console=ttyAMA0 earlycon=pl011,0x09000000 rdinit=/init lab01_autoshutdown=1"
+=> virtio scan
+=> fatload virtio 0 0x50000000 fitImage
+20256278 bytes read in 31 ms (623.2 MiB/s)
+=> bootm 0x50000000
+## Loading kernel from FIT Image at 50000000 ...
+   Using 'conf-1' configuration
+   Verifying Hash Integrity ... sha256,rsa2048:dev+ OK
+   Trying 'kernel-1' kernel subimage
+     Description:  ARM64 Linux Kernel (gzip-compressed Image)
+     Created:      2026-12-19   9:59:48 UTC
+     Type:         Kernel Image
+     Compression:  gzip compressed
+     Data Start:   0x50000118
+     Data Size:    18199471 Bytes = 17.4 MiB
+     Architecture: AArch64
+     OS:           Linux
+     Load Address: 0x40400000
+     Entry Point:  0x40400000
+     Hash algo:    sha256
+     Hash value:   f67ad535a1b19295985d0266394d1c3a5620178a3ba61aca22cda1b6c1e27a2a
+   Verifying Hash Integrity ... sha256+ OK
+## Loading ramdisk from FIT Image at 50000000 ...
+   Using 'conf-1' configuration
+   Verifying Hash Integrity ... sha256,rsa2048:dev+ OK
+   Trying 'ramdisk-1' ramdisk subimage
+     Description:  Minimal BusyBox ARM64 Initramfs
+     Created:      2026-12-19   9:59:48 UTC
+     Type:         RAMDisk Image
+     Compression:  uncompressed
+     Data Start:   0x5125b6b0
+     Data Size:    1005992 Bytes = 982.4 KiB
+     Architecture: AArch64
+     OS:           Linux
+     Load Address: unavailable
+     Entry Point:  unavailable
+     Hash algo:    sha256
+     Hash value:   8bc52ee23ffd8e2f43673e4b40e8090e4225bac9f459068986eefffdeaac6582
+   Verifying Hash Integrity ... sha256+ OK
+## Loading fdt from FIT Image at 50000000 ...
+   Using 'conf-1' configuration
+   Verifying Hash Integrity ... sha256,rsa2048:dev+ OK
+   Trying 'fdt-1' fdt subimage
+     Description:  QEMU AArch64 virt Flattened Device Tree
+     Created:      2026-12-19   9:59:48 UTC
+     Type:         Flat Device Tree
+     Compression:  uncompressed
+     Data Start:   0x5115b5d8
+     Data Size:    1048576 Bytes = 1 MiB
+     Architecture: AArch64
+     Hash algo:    sha256
+     Hash value:   d3ddc5310528aa3db5655ce542a1449c5387fc3823cf794e091633949589660e
+   Verifying Hash Integrity ... sha256+ OK
+   Booting using the fdt blob at 0x5115b5d8
+Working FDT set to 5115b5d8
+   Uncompressing Kernel Image to 40400000
+   Loading Ramdisk to 7d380000, end 7d4759a8 ... OK
+   Loading Device Tree to 000000007d27d000, end 000000007d37ffff ... OK
+Working FDT set to 7d27d000
+
+Starting kernel ...
+
+[    0.000000] Booting Linux on physical CPU 0x0000000000 [0x411fd070]
+[    0.000000] Linux version 6.8.0-31-generic (buildd@bos03-arm64-009) (aarch64-linux-gnu-gcc-13 (Ubuntu 13.2.0-23ubuntu4) 13.2.0, GNU ld (GNU Binutils for Ubuntu) 2.42) #31-Ubuntu SMP PREEMPT_DYNAMIC Sat Apr 20 02:32:42 UTC 2024 (Ubuntu 6.8.0-31.31-generic 6.8.1)
+[    0.000000] KASLR enabled
+[    0.000000] random: crng init done
+[    0.000000] Machine model: linux,dummy-virt
+[    0.000000] earlycon: pl11 at MMIO 0x0000000009000000 (options '')
+[    0.000000] printk: legacy bootconsole [pl11] enabled
+[    0.000000] efi: UEFI not found.
+[    0.000000] NUMA: No NUMA configuration found
+[    0.000000] NUMA: Faking a node at [mem 0x0000000040000000-0x000000007fffffff]
+[    0.000000] NUMA: NODE_DATA [mem 0x7fdf35c0-0x7fdf8fff]
+[    0.000000] Zone ranges:
+[    0.000000]   DMA      [mem 0x0000000040000000-0x000000007fffffff]
+[    0.000000]   DMA32    empty
+[    0.000000]   Normal   empty
+[    0.000000]   Device   empty
+[    0.000000] Movable zone start for each node
+[    0.000000] Early memory node ranges
+[    0.000000]   node   0: [mem 0x0000000040000000-0x000000007fffffff]
+[    0.000000] Initmem setup node 0 [mem 0x0000000040000000-0x000000007fffffff]
+[    0.000000] cma: Reserved 32 MiB at 0x000000007b200000 on node -1
+[    0.000000] psci: probing for conduit method from DT.
+[    0.000000] psci: PSCIv1.1 detected in firmware.
+[    0.000000] psci: Using standard PSCI v0.2 function IDs
+[    0.000000] psci: Trusted OS migration not required
+[    0.000000] psci: SMC Calling Convention v1.0
+[    0.000000] percpu: Embedded 54 pages/cpu s95720 r8192 d117272 u221184
+[    0.000000] Detected PIPT I-cache on CPU0
+[    0.000000] CPU features: detected: Spectre-v2
+[    0.000000] CPU features: detected: Spectre-v3a
+[    0.000000] CPU features: detected: Spectre-v4
+[    0.000000] CPU features: detected: Spectre-BHB
+[    0.000000] CPU features: kernel page table isolation forced ON by KASLR
+[    0.000000] CPU features: detected: Kernel page table isolation (KPTI)
+[    0.000000] CPU features: detected: ARM erratum 834220
+[    0.000000] CPU features: detected: ARM erratum 1742098
+[    0.000000] CPU features: detected: ARM erratum 832075
+[    0.000000] CPU features: detected: ARM errata 1165522, 1319367, or 1530923
+[    0.000000] alternatives: applying boot alternatives
+[    0.000000] Kernel command line: console=ttyAMA0 earlycon=pl011,0x09000000 rdinit=/init lab01_autoshutdown=1
+[    0.000000] Unknown kernel command line parameters "lab01_autoshutdown=1", will be passed to user space.
+[    0.000000] Dentry cache hash table entries: 131072 (order: 8, 1048576 bytes, linear)
+[    0.000000] Inode-cache hash table entries: 65536 (order: 7, 524288 bytes, linear)
+[    0.000000] Fallback order for Node 0: 0 
+[    0.000000] Built 1 zonelists, mobility grouping on.  Total pages: 258048
+[    0.000000] Policy zone: DMA
+[    0.000000] mem auto-init: stack:all(zero), heap alloc:on, heap free:off
+[    0.000000] software IO TLB: SWIOTLB bounce buffer size adjusted to 1MB
+[    0.000000] software IO TLB: area num 2.
+[    0.000000] software IO TLB: mapped [mem 0x000000007ea80000-0x000000007eb80000] (1MB)
+[    0.000000] Memory: 935532K/1048576K available (22976K kernel code, 5174K rwdata, 15964K rodata, 12224K init, 1233K bss, 80276K reserved, 32768K cma-reserved)
+[    0.000000] SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=2, Nodes=1
+[    0.000000] ftrace: allocating 62447 entries in 244 pages
+[    0.000000] ftrace: allocated 244 pages with 5 groups
+[    0.000000] trace event string verifier disabled
+[    0.000000] Dynamic Preempt: voluntary
+[    0.000000] rcu: Preemptible hierarchical RCU implementation.
+[    0.000000] rcu: 	RCU restricting CPUs from NR_CPUS=512 to nr_cpu_ids=2.
+[    0.000000] 	Trampoline variant of Tasks RCU enabled.
+[    0.000000] 	Rude variant of Tasks RCU enabled.
+[    0.000000] 	Tracing variant of Tasks RCU enabled.
+[    0.000000] rcu: RCU calculated value of scheduler-enlistment delay is 100 jiffies.
+[    0.000000] rcu: Adjusting geometry for rcu_fanout_leaf=16, nr_cpu_ids=2
+[    0.000000] NR_IRQS: 64, nr_irqs: 64, preallocated irqs: 0
+[    0.000000] Root IRQ handler: gic_handle_irq
+[    0.000000] GICv2m: range[mem 0x08020000-0x08020fff], SPI[80:143]
+[    0.000000] rcu: srcu_init: Setting srcu_struct sizes based on contention.
+[    0.000000] arch_timer: cp15 timer(s) running at 62.50MHz (virt).
+[    0.000000] clocksource: arch_sys_counter: mask: 0x1ffffffffffffff max_cycles: 0x1cd42e208c, max_idle_ns: 881590405314 ns
+[    0.000145] sched_clock: 57 bits at 63MHz, resolution 16ns, wraps every 4398046511096ns
+[    0.018609] Console: colour dummy device 80x25
+[    0.024018] Calibrating delay loop (skipped), value calculated using timer frequency.. 125.00 BogoMIPS (lpj=62500)
+[    0.024999] pid_max: default: 32768 minimum: 301
+[    0.029581] LSM: initializing lsm=lockdown,capability,landlock,yama,apparmor,integrity
+[    0.032272] landlock: Up and running.
+[    0.033081] Yama: becoming mindful.
+[    0.041771] AppArmor: AppArmor initialized
+[    0.050039] Mount-cache hash table entries: 2048 (order: 2, 16384 bytes, linear)
+[    0.051118] Mountpoint-cache hash table entries: 2048 (order: 2, 16384 bytes, linear)
+[    0.111948] cacheinfo: Unable to detect cache hierarchy for CPU 0
+[    0.130063] RCU Tasks: Setting shift to 1 and lim to 1 rcu_task_cb_adjust=1.
+[    0.132232] RCU Tasks Rude: Setting shift to 1 and lim to 1 rcu_task_cb_adjust=1.
+[    0.133608] RCU Tasks Trace: Setting shift to 1 and lim to 1 rcu_task_cb_adjust=1.
+[    0.140029] rcu: Hierarchical SRCU implementation.
+[    0.140695] rcu: 	Max phase no-delay instances is 400.
+[    0.158694] EFI services will not be available.
+[    0.168794] smp: Bringing up secondary CPUs ...
+[    0.179754] Detected PIPT I-cache on CPU1
+[    0.183234] CPU1: Booted secondary processor 0x0000000001 [0x411fd070]
+[    0.199383] smp: Brought up 1 node, 2 CPUs
+[    0.201130] SMP: Total of 2 processors activated.
+[    0.201793] CPU: All CPU(s) started at EL1
+[    0.202645] CPU features: detected: 32-bit EL0 Support
+[    0.203085] CPU features: detected: 32-bit EL1 Support
+[    0.203551] CPU features: detected: CRC32 instructions
+[    0.227841] alternatives: applying system-wide alternatives
+[    0.246996] CPU features: emulated: Privileged Access Never (PAN) using TTBR0_EL1 switching
+[    0.338196] devtmpfs: initialized
+[    0.394999] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 1911260446275000 ns
+[    0.397589] futex hash table entries: 512 (order: 3, 32768 bytes, linear)
+[    0.411682] pinctrl core: initialized pinctrl subsystem
+[    0.431006] DMI not present or invalid.
+[    0.460464] NET: Registered PF_NETLINK/PF_ROUTE protocol family
+[    0.488079] DMA: preallocated 128 KiB GFP_KERNEL pool for atomic allocations
+[    0.490887] DMA: preallocated 128 KiB GFP_KERNEL|GFP_DMA pool for atomic allocations
+[    0.493312] DMA: preallocated 128 KiB GFP_KERNEL|GFP_DMA32 pool for atomic allocations
+[    0.495447] audit: initializing netlink subsys (disabled)
+[    0.503326] audit: type=2000 audit(0.375:1): state=initialized audit_enabled=0 res=1
+[    0.520487] thermal_sys: Registered thermal governor 'fair_share'
+[    0.520673] thermal_sys: Registered thermal governor 'bang_bang'
+[    0.521148] thermal_sys: Registered thermal governor 'step_wise'
+[    0.521783] thermal_sys: Registered thermal governor 'user_space'
+[    0.522035] thermal_sys: Registered thermal governor 'power_allocator'
+[    0.524997] cpuidle: using governor ladder
+[    0.526090] cpuidle: using governor menu
+[    0.530672] hw-breakpoint: found 6 breakpoint and 4 watchpoint registers.
+[    0.532572] ASID allocator initialised with 32768 entries
+[    0.543545] Serial: AMBA PL011 UART driver
+[    0.630532] 9000000.pl011: ttyAMA0 at MMIO 0x9000000 (irq = 13, base_baud = 0) is a PL011 rev1
+[    0.635851] printk: legacy console [ttyAMA0] enabled
+[    0.635851] printk: legacy console [ttyAMA0] enabled
+[    0.637460] printk: legacy bootconsole [pl11] disabled
+[    0.637460] printk: legacy bootconsole [pl11] disabled
+[    0.661678] Modules: 2G module region forced by RANDOMIZE_MODULE_REGION_FULL
+[    0.662341] Modules: 0 pages in range for non-PLT usage
+[    0.662384] Modules: 509840 pages in range for PLT usage
+[    0.684558] HugeTLB: registered 1.00 GiB page size, pre-allocated 0 pages
+[    0.687398] HugeTLB: 0 KiB vmemmap can be freed for a 1.00 GiB page
+[    0.689377] HugeTLB: registered 32.0 MiB page size, pre-allocated 0 pages
+[    0.691167] HugeTLB: 0 KiB vmemmap can be freed for a 32.0 MiB page
+[    0.692612] HugeTLB: registered 2.00 MiB page size, pre-allocated 0 pages
+[    0.694120] HugeTLB: 0 KiB vmemmap can be freed for a 2.00 MiB page
+[    0.695428] HugeTLB: registered 64.0 KiB page size, pre-allocated 0 pages
+[    0.696903] HugeTLB: 0 KiB vmemmap can be freed for a 64.0 KiB page
+[    0.726069] ACPI: Interpreter disabled.
+[    0.733400] iommu: Default domain type: Translated
+[    0.734214] iommu: DMA domain TLB invalidation policy: strict mode
+[    0.744155] SCSI subsystem initialized
+[    0.749500] usbcore: registered new interface driver usbfs
+[    0.750720] usbcore: registered new interface driver hub
+[    0.751684] usbcore: registered new device driver usb
+[    0.753762] pps_core: LinuxPPS API ver. 1 registered
+[    0.754234] pps_core: Software ver. 5.3.6 - Copyright 2005-2007 Rodolfo Giometti <giometti@linux.it>
+[    0.755436] PTP clock support registered
+[    0.759502] EDAC MC: Ver: 3.0.0
+[    0.766754] scmi_core: SCMI protocol bus registered
+[    0.794544] NetLabel: Initializing
+[    0.795032] NetLabel:  domain hash size = 128
+[    0.795573] NetLabel:  protocols = UNLABELED CIPSOv4 CALIPSO
+[    0.798149] NetLabel:  unlabeled traffic allowed by default
+[    0.803531] mctp: management component transport protocol core
+[    0.804462] NET: Registered PF_MCTP protocol family
+[    0.808169] vgaarb: loaded
+[    0.815804] clocksource: Switched to clocksource arch_sys_counter
+[    0.850255] VFS: Disk quotas dquot_6.6.0
+[    0.852017] VFS: Dquot-cache hash table entries: 512 (order 0, 4096 bytes)
+[    0.863449] AppArmor: AppArmor Filesystem Enabled
+[    0.865291] pnp: PnP ACPI: disabled
+[    0.936511] NET: Registered PF_INET protocol family
+[    0.940084] IP idents hash table entries: 16384 (order: 5, 131072 bytes, linear)
+[    1.127309] tcp_listen_portaddr_hash hash table entries: 512 (order: 1, 8192 bytes, linear)
+[    1.128833] Table-perturb hash table entries: 65536 (order: 6, 262144 bytes, linear)
+[    1.129831] TCP established hash table entries: 8192 (order: 4, 65536 bytes, linear)
+[    1.131150] TCP bind hash table entries: 8192 (order: 6, 262144 bytes, linear)
+[    1.131989] TCP: Hash tables configured (established 8192 bind 8192)
+[    1.137097] MPTCP token hash table entries: 1024 (order: 2, 24576 bytes, linear)
+[    1.138413] UDP hash table entries: 512 (order: 2, 16384 bytes, linear)
+[    1.139771] UDP-Lite hash table entries: 512 (order: 2, 16384 bytes, linear)
+[    1.144028] NET: Registered PF_UNIX/PF_LOCAL protocol family
+[    1.145485] NET: Registered PF_XDP protocol family
+[    1.146816] PCI: CLS 0 bytes, default 64
+[    1.154342] kvm [1]: HYP mode not available
+[    1.163511] Initialise system trusted keyrings
+[    1.168069] Key type blacklist registered
+[    1.170116] Trying to unpack rootfs image as initramfs...
+[    1.171121] workingset: timestamp_bits=40 max_order=18 bucket_order=0
+[    1.173901] zbud: loaded
+[    1.181590] squashfs: version 4.0 (2009/01/31) Phillip Lougher
+[    1.186458] fuse: init (API version 7.39)
+[    1.195881] integrity: Platform Keyring initialized
+[    1.197143] integrity: Machine keyring initialized
+[    1.289526] Freeing initrd memory: 980K
+[    1.305370] Key type asymmetric registered
+[    1.306208] Asymmetric key parser 'x509' registered
+[    1.307739] Block layer SCSI generic (bsg) driver version 0.4 loaded (major 242)
+[    1.311303] io scheduler mq-deadline registered
+[    1.338976] shpchp: Standard Hot Plug PCI Controller Driver version: 0.4
+[    1.346926] pci-host-generic 4010000000.pcie: host bridge /pcie@10000000 ranges:
+[    1.349371] pci-host-generic 4010000000.pcie:       IO 0x003eff0000..0x003effffff -> 0x0000000000
+[    1.351082] pci-host-generic 4010000000.pcie:      MEM 0x0010000000..0x003efeffff -> 0x0010000000
+[    1.351533] pci-host-generic 4010000000.pcie:      MEM 0x8000000000..0xffffffffff -> 0x8000000000
+[    1.353245] pci-host-generic 4010000000.pcie: Memory resource size exceeds max for 32 bits
+[    1.354575] pci-host-generic 4010000000.pcie: ECAM at [mem 0x4010000000-0x401fffffff] for [bus 00-ff]
+[    1.358948] pci-host-generic 4010000000.pcie: PCI host bridge to bus 0000:00
+[    1.360138] pci_bus 0000:00: root bus resource [bus 00-ff]
+[    1.361042] pci_bus 0000:00: root bus resource [io  0x0000-0xffff]
+[    1.361808] pci_bus 0000:00: root bus resource [mem 0x10000000-0x3efeffff]
+[    1.362526] pci_bus 0000:00: root bus resource [mem 0x8000000000-0xffffffffff]
+[    1.366388] pci 0000:00:00.0: [1b36:0008] type 00 class 0x060000 conventional PCI endpoint
+[    1.374892] pci 0000:00:01.0: [1af4:1000] type 00 class 0x020000 conventional PCI endpoint
+[    1.377281] pci 0000:00:01.0: BAR 0 [io  0x1000-0x101f]
+[    1.378923] pci 0000:00:01.0: BAR 1 [mem 0x10000000-0x10000fff]
+[    1.383507] pci 0000:00:01.0: BAR 4 [mem 0x10004000-0x10007fff 64bit pref]
+[    1.385413] pci 0000:00:01.0: ROM [mem 0x10080000-0x100fffff pref]
+[    1.392292] pci 0000:00:01.0: ROM [mem 0x10000000-0x1007ffff pref]: assigned
+[    1.393787] pci 0000:00:01.0: BAR 4 [mem 0x8000000000-0x8000003fff 64bit pref]: assigned
+[    1.396909] pci 0000:00:01.0: BAR 1 [mem 0x10080000-0x10080fff]: assigned
+[    1.398199] pci 0000:00:01.0: BAR 0 [io  0x1000-0x101f]: assigned
+[    1.493249] Serial: 8250/16550 driver, 32 ports, IRQ sharing enabled
+[    1.585897] msm_serial: driver initialized
+[    1.587980] SuperH (H)SCI(F) driver initialized
+[    1.684189] loop: module loaded
+[    1.687490] virtio_blk virtio0: 1/0/0 default/read/poll queues
+[    1.703523] virtio_blk virtio0: [vda] 393216 512-byte logical blocks (201 MB/192 MiB)
+[    1.745467]  vda:
+[    1.775759] tun: Universal TUN/TAP device driver, 1.6
+[    1.814474] PPP generic driver version 2.4.2
+[    1.828269] mousedev: PS/2 mouse device common for all mice
+[    1.836277] i2c_dev: i2c /dev entries driver
+[    1.844911] device-mapper: core: CONFIG_IMA_DISABLE_HTABLE is disabled. Duplicate IMA measurements will not be recorded in the IMA log.
+[    1.847088] device-mapper: uevent: version 1.0.3
+[    1.852111] device-mapper: ioctl: 4.48.0-ioctl (2023-03-01) initialised: dm-devel@redhat.com
+[    1.865367] ledtrig-cpu: registered to indicate activity on CPUs
+[    1.883926] hw perfevents: enabled with armv8_pmuv3 PMU driver, 7 counters available
+[    1.887094] watchdog: Delayed init of the lockup detector failed: -19
+[    1.888040] watchdog: Hard watchdog permanently disabled
+[    1.892050] drop_monitor: Initializing network drop monitor service
+[    1.895413] NET: Registered PF_INET6 protocol family
+[    1.938003] Segment Routing with IPv6
+[    1.941485] In-situ OAM (IOAM) with IPv6
+[    1.944069] NET: Registered PF_PACKET protocol family
+[    1.946239] Key type dns_resolver registered
+[    1.999992] registered taskstats version 1
+[    2.009405] Loading compiled-in X.509 certificates
+[    2.040362] Loaded X.509 cert 'Build time autogenerated kernel key: 0ebde8f9aa5d059ab0a7f34dfca1fa63621346e6'
+[    2.047540] Loaded X.509 cert 'Canonical Ltd. Live Patch Signing: 14df34d1a87cf37625abec039ef2bf521249b969'
+[    2.054493] Loaded X.509 cert 'Canonical Ltd. Kernel Module Signing: 88f752e560a1e0737e31163a466ad7b70a850c19'
+[    2.056758] blacklist: Loading compiled-in revocation X.509 certificates
+[    2.059906] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing: 61482aa2830d0ab2ad5af10b7250da9033ddcef0'
+[    2.061225] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing (2017): 242ade75ac4a15e50d50c84b0d45ff3eae707a03'
+[    2.062481] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing (ESM 2018): 365188c1d374d6b07c3c8f240f8ef722433d6a8b'
+[    2.064029] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing (2019): c0746fd6c5da3ae827864651ad66ae47fe24b3e8'
+[    2.065678] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing (2021 v1): a8d54bbb3825cfb94fa13c9f8a594a195c107b8d'
+[    2.066540] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing (2021 v2): 4cf046892d6fd3c9a5b03f98d845f90851dc6a8c'
+[    2.068177] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing (2021 v3): 100437bb6de6e469b581e61cd66bce3ef4ed53af'
+[    2.069157] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing (Ubuntu Core 2019): c1d57b8f6b743f23ee41f4f7ee292f06eecadfb9'
+[    2.171968] Key type .fscrypt registered
+[    2.172406] Key type fscrypt-provisioning registered
+[    2.211925] Key type encrypted registered
+[    2.212308] AppArmor: AppArmor sha256 policy hashing enabled
+[    2.214252] ima: No TPM chip found, activating TPM-bypass!
+[    2.215806] Loading compiled-in module X.509 certificates
+[    2.222208] Loaded X.509 cert 'Build time autogenerated kernel key: 0ebde8f9aa5d059ab0a7f34dfca1fa63621346e6'
+[    2.223838] ima: Allocated hash algorithm: sha256
+[    2.230040] ima: No architecture policies found
+[    2.231523] evm: Initialising EVM extended attributes:
+[    2.232229] evm: security.selinux
+[    2.232581] evm: security.SMACK64
+[    2.233006] evm: security.SMACK64EXEC
+[    2.233503] evm: security.SMACK64TRANSMUTE
+[    2.234180] evm: security.SMACK64MMAP
+[    2.234408] evm: security.apparmor
+[    2.234916] evm: security.ima
+[    2.235393] evm: security.capability
+[    2.236053] evm: HMAC attrs: 0x1
+[    2.396730] clk: Disabling unused clocks
+[    2.528861] Freeing unused kernel memory: 12224K
+[    2.572734] Checked W+X mappings: passed, no W+X pages found
+[    2.574934] Run /init as init process
+
+============================================================
+[LAB01] VERIFIED BOOT SUCCESSFUL - LINUX KERNEL + INITRAMFS
+Kernel:  Linux (none) 6.8.0-31-generic #31-Ubuntu SMP PREEMPT_DYNAMIC Sat Apr 20 02:32:42 UTC 2024 aarch64 GNU/Linux
+Cmdline: console=ttyAMA0 earlycon=pl011,0x09000000 rdinit=/init lab01_autoshutdown=1
+Uptime:  2.87 2.05
+============================================================
+
+[LAB01] Auto-shutdown requested; powering off cleanly...
+[    3.171233] reboot: Power down
+
+
+--- TEST 2A - Negative Kernel Tamper (1-bit flip) (fitImage.tampered_kernel) [PASS (REJECTED)] ---
+
+
+U-Boot 2025.01 (Dec 19 2026 - 16:49:27 +0700)
+
+DRAM:  1 GiB
+Core:  51 devices, 14 uclasses, devicetree: board
+Flash: 64 MiB
+Loading Environment from Flash... *** Warning - bad CRC, using default environment
+
+In:    serial,usbkbd
+Out:   serial,vidconsole
+Err:   serial,vidconsole
+No USB controllers found
+Net:   eth0: virtio-net#32
+[?25h
+starting USB...
+No USB controllers found
+Hit any key to stop autoboot:  2  0 
+=> virtio scan
+=> fatload virtio 0 0x50000000 fitImage.tampered_kernel
+20256278 bytes read in 49 ms (394.2 MiB/s)
+=> bootm 0x50000000
+## Loading kernel from FIT Image at 50000000 ...
+   Using 'conf-1' configuration
+   Verifying Hash Integrity ... sha256,rsa2048:dev+ OK
+   Trying 'kernel-1' kernel subimage
+     Description:  ARM64 Linux Kernel (gzip-compressed Image)
+     Created:      2026-12-19   9:59:48 UTC
+     Type:         Kernel Image
+     Compression:  gzip compressed
+     Data Start:   0x50000118
+     Data Size:    18199471 Bytes = 17.4 MiB
+     Architecture: AArch64
+     OS:           Linux
+     Load Address: 0x40400000
+     Entry Point:  0x40400000
+     Hash algo:    sha256
+     Hash value:   f67ad535a1b19295985d0266394d1c3a5620178a3ba61aca22cda1b6c1e27a2a
+   Verifying Hash Integrity ... sha256 error!
+Bad hash value for 'hash-1' hash node in 'kernel-1' image node
+Bad Data Hash
+ERROR -2: can't get kernel image!
+=> 
+
+--- TEST 2B - Negative RSA Signature Tamper (1-bit flip) (fitImage.tampered_sig) [PASS (REJECTED)] ---
+
+
+U-Boot 2025.01 (Dec 19 2026 - 16:49:27 +0700)
+
+DRAM:  1 GiB
+Core:  51 devices, 14 uclasses, devicetree: board
+Flash: 64 MiB
+Loading Environment from Flash... *** Warning - bad CRC, using default environment
+
+In:    serial,usbkbd
+Out:   serial,vidconsole
+Err:   serial,vidconsole
+No USB controllers found
+Net:   eth0: virtio-net#32
+[?25h
+starting USB...
+No USB controllers found
+Hit any key to stop autoboot:  2  0 
+=> virtio scan
+=> fatload virtio 0 0x50000000 fitImage.tampered_sig
+20256278 bytes read in 31 ms (623.2 MiB/s)
+=> bootm 0x50000000
+## Loading kernel from FIT Image at 50000000 ...
+   Using 'conf-1' configuration
+   Verifying Hash Integrity ... sha256,rsa2048:dev-  error!
+Verification failed for '<NULL>' hash node in 'conf-1' config node
+Failed to verify required signature 'key-dev'
+Bad Data Hash
+ERROR -2: can't get kernel image!
+=> 
+
+--- TEST 2C - Negative Unsigned FIT Image (fitImage.unsigned) [PASS (REJECTED)] ---
+
+
+U-Boot 2025.01 (Dec 19 2026 - 16:49:27 +0700)
+
+DRAM:  1 GiB
+Core:  51 devices, 14 uclasses, devicetree: board
+Flash: 64 MiB
+Loading Environment from Flash... *** Warning - bad CRC, using default environment
+
+In:    serial,usbkbd
+Out:   serial,vidconsole
+Err:   serial,vidconsole
+No USB controllers found
+Net:   eth0: virtio-net#32
+[?25h
+starting USB...
+No USB controllers found
+Hit any key to stop autoboot:  2  0 
+=> virtio scan
+=> fatload virtio 0 0x50000000 fitImage.unsigned
+20256136 bytes read in 33 ms (585.4 MiB/s)
+=> bootm 0x50000000
+## Loading kernel from FIT Image at 50000000 ...
+   Using 'conf-1' configuration
+   Verifying Hash Integrity ...  error!
+No 'signature' subnode found for '<NULL>' hash node in 'conf-1' config node
+Failed to verify required signature 'key-dev'
+Bad Data Hash
+ERROR -2: can't get kernel image!
+=> 
+
+========================================================================
+VERIFICATION SUMMARY
+========================================================================
+[PASS] CHECK 0 - Control FDT /signature/key-dev
+[PASS] TEST 1  - Positive Verified Boot (fitImage)
+[PASS] TEST 2A - Negative Kernel Tamper (1-bit flip)
+[PASS] TEST 2B - Negative RSA Signature Tamper (1-bit flip)
+[PASS] TEST 2C - Negative Unsigned FIT Image
+OVERALL RESULT: ALL TESTS PASSED
+========================================================================

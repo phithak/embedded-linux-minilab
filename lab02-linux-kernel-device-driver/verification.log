@@ -1,0 +1,269 @@
+========================================================================
+LAB 02 VERIFICATION LOG - Linux Kernel Character Device Driver
+Timestamp (UTC): 2026-12-19 10:25:22 UTC
+Host OS: Ubuntu 26.04 LTS
+Host Kernel: Linux minilab-lab02-driver 7.0.0-30-generic #30-Ubuntu SMP PREEMPT_DYNAMIC Fri Jul 31 18:22:54 UTC 2026 x86_64 GNU/Linux
+========================================================================
+
+--- PART A: Native Build & Runtime Verification (x86_64) ---
+make -C /lib/modules/7.0.0-30-generic/build M=/home/ubuntu/lab02/src modules
+make[1]: Entering directory '/usr/src/linux-headers-7.0.0-30-generic'
+make[2]: Entering directory '/home/ubuntu/lab02/src'
+warning: the compiler differs from the one used to build the kernel
+  The kernel was built by: x86_64-linux-gnu-gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+  You are using:           gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+warning: pahole version differs from the one used to build the kernel
+  The kernel was built with: 131
+  You are using:             0
+  CC [M]  iot_sec_sensor.o
+  MODPOST Module.symvers
+  CC [M]  iot_sec_sensor.mod.o
+  CC [M]  .module-common.o
+  LD [M]  iot_sec_sensor.ko
+  BTF [M] iot_sec_sensor.ko
+Skipping BTF generation for iot_sec_sensor.ko due to unavailability of vmlinux
+make[2]: Leaving directory '/home/ubuntu/lab02/src'
+make[1]: Leaving directory '/usr/src/linux-headers-7.0.0-30-generic'
+gcc -O2 -Wall -Wextra -Werror -pthread -o test_sensor test_sensor.c
+iot_sec_sensor.ko: ELF 64-bit LSB relocatable, x86-64, version 1 (SYSV), BuildID[sha1]=a410c5d9c7687142c4ee929d6a4e2c22d070b330, with debug_info, not stripped
+test_sensor: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, BuildID[sha1]=9a6b30182ee1affd03a42398e7c9595d6e18ac9a, for GNU/Linux 3.2.0, not stripped
+crw------- 1 root root 238, 0 Dec 19 17:25 /dev/iot_sec_sensor
+total 0
+-r--r--r-- 1 root root 4096 Dec 19 17:25 dev
+drwxr-xr-x 2 root root    0 Dec 19 17:25 power
+-rw-r--r-- 1 root root 4096 Dec 19 17:25 rate_limit
+-r--r--r-- 1 root root 4096 Dec 19 17:25 sample_count
+lrwxrwxrwx 1 root root    0 Dec 19 17:25 subsystem -> ../../../../class/iot_sec
+-rw-r--r-- 1 root root 4096 Dec 19 17:25 tamper_alert
+-rw-r--r-- 1 root root 4096 Dec 19 17:25 threshold
+-rw-r--r-- 1 root root 4096 Dec 19 17:25 uevent
+=== Lab 02 Userspace Verification Suite (/dev/iot_sec_sensor) ===
+[PASS] open(/dev/iot_sec_sensor)
+[PASS] ioctl(IOT_SEC_IOC_RESET)
+[PASS] write('123\n') returns 4
+[PASS] read() returns expected telemetry string
+       telemetry: sample_count=1 last_value=123 threshold=500 tamper_alert=0 rate_limit_ms=100
+[PASS] ioctl(IOT_SEC_IOC_GET_STATUS) matches state
+[PASS] ioctl(IOT_SEC_IOC_SET_THRESHOLD, 200)
+[PASS] write('350\n') exceeds threshold
+[PASS] tamper_alert latched to 1 on threshold breach
+[PASS] sysfs sample_count == 2
+[PASS] sysfs tamper_alert == 1
+[PASS] sysfs write rate_limit=250
+[PASS] sysfs read rate_limit==250
+[PASS] sysfs write tamper_alert=0
+[PASS] sysfs read tamper_alert==0
+[PASS] unknown ioctl returns ENOTTY
+[PASS] out-of-range threshold returns EINVAL
+[PASS] invalid tamper flag returns EINVAL
+[PASS] non-numeric write() returns EINVAL
+[PASS] reset before concurrency stress test
+[PASS] raise threshold to 10000
+[PASS] all concurrent reader/writer threads succeeded
+       post-stress sample_count=2000 (expected=2000)
+[PASS] mutex preserved exact sample_count under concurrency
+=== Result: ALL TESTS PASSED (0 failures) ===
+cat /dev/iot_sec_sensor:
+sample_count=2000 last_value=299 threshold=10000 tamper_alert=0 rate_limit_ms=100
+sysfs attributes:
+  sample_count = 2000
+  tamper_alert = 0
+  rate_limit = 100
+  threshold = 10000
+dmesg (native):
+[  759.955107] iot_sec_sensor: loaded (major=238 minor=0)
+[  759.982998] iot_sec_sensor: tamper alert triggered (value=350 > threshold=200)
+[  760.029576] iot_sec_sensor: unloaded
+[PASS] PART A - Native x86_64
+
+--- PART B: Cross-Compiled ARM64 & QEMU AArch64 (LOCKDEP) ---
+[arm64] Reusing existing Linux tree at /home/ubuntu/lab02/build/linux
+[arm64] Generating Module.symvers...
+  CALL    scripts/checksyscalls.sh
+  MODPOST Module.symvers
+[arm64] Cross-compiling iot_sec_sensor.ko and test_sensor_arm64...
+make -C /home/ubuntu/lab02/build/linux M=/home/ubuntu/lab02/src ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- modules
+make[1]: Entering directory '/home/ubuntu/lab02/build/linux'
+  CC [M]  /home/ubuntu/lab02/src/iot_sec_sensor.o
+  MODPOST /home/ubuntu/lab02/src/Module.symvers
+  CC [M]  /home/ubuntu/lab02/src/iot_sec_sensor.mod.o
+  CC [M]  /home/ubuntu/lab02/src/.module-common.o
+  LD [M]  /home/ubuntu/lab02/src/iot_sec_sensor.ko
+make[1]: Leaving directory '/home/ubuntu/lab02/build/linux'
+aarch64-linux-gnu-gcc -O2 -Wall -Wextra -Werror -pthread -static -o test_sensor_arm64 test_sensor.c
+/home/ubuntu/lab02/build/iot_sec_sensor_arm64.ko: ELF 64-bit LSB relocatable, ARM aarch64, version 1 (SYSV), BuildID[sha1]=a78f5155eb3137f5a8984a22d5cc4d91597a9c7d, not stripped
+/home/ubuntu/lab02/src/test_sensor_arm64: ELF 64-bit LSB executable, ARM aarch64, version 1 (GNU/Linux), statically linked, BuildID[sha1]=8f43661cf03068b9be530aa285e8b7358d4530b3, for GNU/Linux 3.7.0, not stripped
+[arm64] Downloading Ubuntu noble arm64 busybox-static...
+[arm64] Booting qemu-system-aarch64...
+Booting Linux on physical CPU 0x0000000000 [0x411fd070]
+Linux version 6.12.0 (ubuntu@minilab-lab02-driver) (aarch64-linux-gnu-gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0, GNU ld (GNU Binutils for Ubuntu) 2.46) #1 SMP Sat Dec 19 17:25:02 +07 2026
+random: crng init done
+Machine model: linux,dummy-virt
+Zone ranges:
+  DMA      [mem 0x0000000040000000-0x000000005fffffff]
+  DMA32    empty
+  Normal   empty
+Movable zone start for each node
+Early memory node ranges
+  node   0: [mem 0x0000000040000000-0x000000005fffffff]
+Initmem setup node 0 [mem 0x0000000040000000-0x000000005fffffff]
+psci: probing for conduit method from DT.
+psci: PSCIv1.1 detected in firmware.
+psci: Using standard PSCI v0.2 function IDs
+psci: Trusted OS migration not required
+psci: SMC Calling Convention v1.0
+percpu: Embedded 28 pages/cpu s76192 r8192 d30304 u114688
+Detected PIPT I-cache on CPU0
+CPU features: detected: Spectre-v2
+CPU features: detected: Spectre-v4
+CPU features: detected: Spectre-BHB
+alternatives: applying boot alternatives
+Kernel command line: console=ttyAMA0 rdinit=/init
+Dentry cache hash table entries: 65536 (order: 7, 524288 bytes, linear)
+Inode-cache hash table entries: 32768 (order: 6, 262144 bytes, linear)
+Built 1 zonelists, mobility grouping on.  Total pages: 131072
+mem auto-init: stack:all(zero), heap alloc:off, heap free:off
+software IO TLB: SWIOTLB bounce buffer size adjusted to 0MB
+software IO TLB: area num 2.
+software IO TLB: mapped [mem 0x000000005f540000-0x000000005f5c0000] (0MB)
+SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=2, Nodes=1
+trace event string verifier disabled
+Running RCU self tests
+Running RCU synchronous self tests
+rcu: Hierarchical RCU implementation.
+rcu: 	RCU event tracing is enabled.
+rcu: 	RCU lockdep checking is enabled.
+rcu: 	RCU restricting CPUs from NR_CPUS=512 to nr_cpu_ids=2.
+rcu: RCU calculated value of scheduler-enlistment delay is 25 jiffies.
+rcu: Adjusting geometry for rcu_fanout_leaf=16, nr_cpu_ids=2
+Running RCU synchronous self tests
+NR_IRQS: 64, nr_irqs: 64, preallocated irqs: 0
+Root IRQ handler: gic_handle_irq
+rcu: srcu_init: Setting srcu_struct sizes based on contention.
+arch_timer: cp15 timer(s) running at 62.50MHz (virt).
+clocksource: arch_sys_counter: mask: 0x1ffffffffffffff max_cycles: 0x1cd42e208c, max_idle_ns: 881590405314 ns
+sched_clock: 57 bits at 63MHz, resolution 16ns, wraps every 4398046511096ns
+Console: colour dummy device 80x25
+Lock dependency validator: Copyright (c) 2006 Red Hat, Inc., Ingo Molnar
+... MAX_LOCKDEP_SUBCLASSES:  8
+... MAX_LOCK_DEPTH:          48
+... MAX_LOCKDEP_KEYS:        8192
+... CLASSHASH_SIZE:          4096
+... MAX_LOCKDEP_ENTRIES:     32768
+... MAX_LOCKDEP_CHAINS:      65536
+... CHAINHASH_SIZE:          32768
+ memory used by lock dependency info: 6429 kB
+ memory used for stack traces: 4224 kB
+ per task-struct memory footprint: 1920 bytes
+Calibrating delay loop (skipped), value calculated using timer frequency.. 125.00 BogoMIPS (lpj=250000)
+pid_max: default: 32768 minimum: 301
+Mount-cache hash table entries: 1024 (order: 1, 8192 bytes, linear)
+Mountpoint-cache hash table entries: 1024 (order: 1, 8192 bytes, linear)
+Running RCU synchronous self tests
+Running RCU synchronous self tests
+cacheinfo: Unable to detect cache hierarchy for CPU 0
+rcu: Hierarchical SRCU implementation.
+rcu: 	Max phase no-delay instances is 1000.
+smp: Bringing up secondary CPUs ...
+Detected PIPT I-cache on CPU1
+CPU1: Booted secondary processor 0x0000000001 [0x411fd070]
+smp: Brought up 1 node, 2 CPUs
+SMP: Total of 2 processors activated.
+CPU: All CPU(s) started at EL1
+CPU features: detected: 32-bit EL0 Support
+CPU features: detected: CRC32 instructions
+alternatives: applying system-wide alternatives
+Memory: 491256K/524288K available (2624K kernel code, 990K rwdata, 1148K rodata, 1024K init, 11153K bss, 30248K reserved, 0K cma-reserved)
+devtmpfs: initialized
+Running RCU synchronous self tests
+Running RCU synchronous self tests
+clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 7645041785100000 ns
+futex hash table entries: 512 (order: 4, 65536 bytes, linear)
+28480 pages in range for non-PLT usage
+520000 pages in range for PLT usage
+DMA: preallocated 128 KiB GFP_KERNEL pool for atomic allocations
+DMA: preallocated 128 KiB GFP_KERNEL|GFP_DMA pool for atomic allocations
+DMA: preallocated 128 KiB GFP_KERNEL|GFP_DMA32 pool for atomic allocations
+ASID allocator initialised with 65536 entries
+Serial: AMBA PL011 UART driver
+9000000.pl011: ttyAMA0 at MMIO 0x9000000 (irq = 13, base_baud = 0) is a PL011 rev1
+printk: legacy console [ttyAMA0] enabled
+clocksource: Switched to clocksource arch_sys_counter
+Unpacking initramfs...
+workingset: timestamp_bits=62 max_order=17 bucket_order=0
+Freeing initrd memory: 1320K
+clk: Disabling unused clocks
+PM: genpd: Disabling unused power domains
+Freeing unused kernel memory: 1024K
+Run /init as init process
+
+============================================================
+[LAB02-ARM64] Kernel: Linux (none) 6.12.0 #1 SMP Sat Dec 19 17:25:02 +07 2026 aarch64 GNU/Linux
+============================================================
+iot_sec_sensor: loading out-of-tree module taints kernel.
+iot_sec_sensor: loaded (major=253 minor=0)
+[LAB02-ARM64] insmod rc=0
+crw-------    1 0        0         253,   0 Jan  1 00:00 /dev/iot_sec_sensor
+total 0
+-r--r--r--    1 0        0             4096 Jan  1 00:00 dev
+drwxr-xr-x    2 0        0                0 Jan  1 00:00 power
+-rw-r--r--    1 0        0             4096 Jan  1 00:00 rate_limit
+-r--r--r--    1 0        0             4096 Jan  1 00:00 sample_count
+lrwxrwxrwx    1 0        0                0 Jan  1 00:00 subsystem -> ../../../../class/iot_sec
+-rw-r--r--    1 0        0             4096 Jan  1 00:00 tamper_alert
+-rw-r--r--    1 0        0             4096 Jan  1 00:00 threshold
+-rw-r--r--    1 0        0             4096 Jan  1 00:00 uevent
+=== Lab 02 Userspace Verification Suite (/dev/iot_sec_sensor) ===
+[PASS] open(/dev/iot_sec_sensor)
+[PASS] ioctl(IOT_SEC_IOC_RESET)
+[PASS] write('123\n') returns 4
+[PASS] read() returns expected telemetry string
+       telemetry: sample_count=1 last_value=123 threshold=500 tamper_alert=0 rate_limit_ms=100
+[PASS] ioctl(IOT_SEC_IOC_GET_STATUS) matches state
+[PASS] ioctl(IOT_SEC_IOC_SET_THRESHOLD, 200)
+iot_sec_sensor: tamper alert triggered (value=350 > threshold=200)
+[PASS] write('350\n') exceeds threshold
+[PASS] tamper_alert latched to 1 on threshold breach
+[PASS] sysfs sample_count == 2
+[PASS] sysfs tamper_alert == 1
+[PASS] sysfs write rate_limit=250
+[PASS] sysfs read rate_limit==250
+[PASS] sysfs write tamper_alert=0
+[PASS] sysfs read tamper_alert==0
+[PASS] unknown ioctl returns ENOTTY
+[PASS] out-of-range threshold returns EINVAL
+[PASS] invalid tamper flag returns EINVAL
+[PASS] non-numeric write() returns EINVAL
+[PASS] reset before concurrency stress test
+[PASS] raise threshold to 10000
+[PASS] all concurrent reader/writer threads succeeded
+       post-stress sample_count=2000 (expected=2000)
+[PASS] mutex preserved exact sample_count under concurrency
+=== Result: ALL TESTS PASSED (0 failures) ===
+[LAB02-ARM64] test_sensor rc=0
+[LAB02-ARM64] cat /dev/iot_sec_sensor:
+sample_count=2000 last_value=299 threshold=10000 tamper_alert=0 rate_limit_ms=100
+iot_sec_sensor: unloaded
+[LAB02-ARM64] rmmod rc=0
+[LAB02-ARM64] dmesg (iot_sec / alerts / lockdep):
+... MAX_LOCKDEP_SUBCLASSES:  8
+... MAX_LOCKDEP_KEYS:        8192
+... MAX_LOCKDEP_ENTRIES:     32768
+... MAX_LOCKDEP_CHAINS:      65536
+iot_sec_sensor: loading out-of-tree module taints kernel.
+iot_sec_sensor: loaded (major=253 minor=0)
+iot_sec_sensor: tamper alert triggered (value=350 > threshold=200)
+iot_sec_sensor: unloaded
+[LAB02-ARM64] ALL QEMU TESTS PASSED
+reboot: Power down
+[arm64] Verified cleanly inside QEMU AArch64.
+[PASS] PART B - ARM64 QEMU (LOCKDEP)
+
+--- PART C: checkpatch.pl Style Audit ---
+/home/ubuntu/lab02/src/iot_sec_sensor.c:356: WARNING: LINUX_VERSION_CODE should be avoided, code should be for the version to which it is merged
+/home/ubuntu/lab02/src/iot_sec_sensor.c:356: WARNING: Comparisons should place the constant on the right side of the test
+total: 0 errors, 2 warnings, 409 lines checked
+
+========================================================================
+OVERALL RESULT: LAB 02 VERIFICATION COMPLETED
+========================================================================

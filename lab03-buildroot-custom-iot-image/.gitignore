@@ -1,0 +1,12 @@
+# Buildroot clone, build outputs & downloads
+build/
+buildroot/
+output/
+dl/
+*.img
+*.ext4
+Image
+*.tar.*
+__pycache__/
+*.pyc
+.DS_Store

@@ -1,0 +1,14 @@
+# Yocto clones, build outputs, downloads & caches
+build/
+poky/
+meta-openembedded/
+downloads/
+sstate-cache/
+tmp/
+*.img
+*.ext4
+*.wic*
+*.tar.*
+__pycache__/
+*.pyc
+.DS_Store

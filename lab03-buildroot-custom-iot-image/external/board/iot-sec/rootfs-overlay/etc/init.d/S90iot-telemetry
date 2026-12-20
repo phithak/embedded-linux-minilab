@@ -1,0 +1,36 @@
+#!/bin/sh
+# Start iot-telemetryd as unprivileged service user 'iotsec'
+
+DAEMON="/usr/bin/iot-telemetryd"
+PIDFILE="/run/iot-telemetryd.pid"
+LOGFILE="/var/log/iot-telemetry.log"
+USER="iotsec"
+GROUP="iotsec"
+
+case "$1" in
+  start)
+    printf "Starting iot-telemetryd (%s): " "$USER"
+    touch "$LOGFILE"
+    chown "$USER:$GROUP" "$LOGFILE"
+    chmod 0640 "$LOGFILE"
+    start-stop-daemon -S -b -m -p "$PIDFILE" -c "$USER:$GROUP" \
+      -x "$DAEMON" -- --interval 2 --log "$LOGFILE"
+    [ $? -eq 0 ] && echo "OK" || echo "FAIL"
+    ;;
+  stop)
+    printf "Stopping iot-telemetryd: "
+    start-stop-daemon -K -p "$PIDFILE" >/dev/null 2>&1
+    rm -f "$PIDFILE"
+    echo "OK"
+    ;;
+  restart)
+    "$0" stop
+    "$0" start
+    ;;
+  *)
+    echo "Usage: $0 {start|stop|restart}"
+    exit 1
+    ;;
+esac
+
+exit 0

@@ -1,0 +1,38 @@
+# Private local workflow & job-search docs (keep on disk, do not publish)
+AGENTS.md
+docs/resume_keywords_mapping.md
+
+# Build outputs, caches & toolchains
+build/
+output/
+downloads/
+sstate-cache/
+tmp/
+.venv/
+__pycache__/
+*.pyc
+
+# Private keys & certificates
+keys/
+*.key
+*.pem
+*.crt
+
+# Large binary images & kernel build artifacts
+*.img
+*.ext2
+*.ext4
+*.dtb
+*.ko
+*.o
+*.mod
+*.mod.c
+*.mod.o
+*.symvers
+*.order
+*.elf
+*.bin
+fitImage*
+
+# OS / Editor
+.DS_Store

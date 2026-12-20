@@ -1,0 +1,12 @@
+# Build outputs, Zephyr workspace & SDK
+build/
+zephyrproject/
+zephyr-sdk*/
+.venv/
+*.elf
+*.bin
+*.hex
+*.tar.*
+__pycache__/
+*.pyc
+.DS_Store

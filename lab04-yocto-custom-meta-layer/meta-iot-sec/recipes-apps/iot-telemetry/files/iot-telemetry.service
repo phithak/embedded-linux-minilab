@@ -1,0 +1,43 @@
+[Unit]
+Description=IoT Security Authenticated Telemetry Daemon (Mbed TLS AES-256-GCM)
+After=local-fs.target
+
+[Service]
+Type=simple
+User=iotsec
+Group=iotsec
+LogsDirectory=iot-telemetry
+LogsDirectoryMode=0750
+RuntimeDirectory=iot-telemetry
+RuntimeDirectoryMode=0750
+ExecStart=/usr/bin/iot-telemetryd --interval 2 --log /var/log/iot-telemetry/telemetry.log
+Restart=on-failure
+RestartSec=3
+
+# Hardening & Sandboxing (systemd-analyze security)
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+PrivateNetwork=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=none
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+AmbientCapabilities=
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target

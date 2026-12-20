@@ -1,0 +1,21 @@
+# Build artifacts & cloned kernel tree
+build/
+*.o
+*.ko
+*.mod
+*.mod.c
+*.mod.o
+*.cmd
+.*.cmd
+modules.order
+Module.symvers
+.tmp_versions/
+test_sensor
+test_sensor_arm64
+Image
+initramfs*
+*.deb
+*.log.tmp
+
+# Temp
+.DS_Store

@@ -1,0 +1,21 @@
+# Build outputs & cloned sources
+build/
+u-boot/
+*.bin
+*.dtb
+*.img
+*.deb
+Image*
+fitImage*
+initramfs*
+
+# Private signing keys & certificates (NEVER commit!)
+keys/
+*.key
+*.crt
+*.pem
+
+# Python / temp
+__pycache__/
+*.pyc
+.DS_Store

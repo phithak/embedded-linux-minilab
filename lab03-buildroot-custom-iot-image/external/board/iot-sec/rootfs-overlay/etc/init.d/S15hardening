@@ -1,0 +1,17 @@
+#!/bin/sh
+# Apply hardened sysctl parameters on boot
+
+case "$1" in
+  start|restart|reload)
+    echo "Applying IoT security sysctl hardening..."
+    sysctl -p /etc/sysctl.d/99-iot-sec-hardening.conf >/dev/null 2>&1 || true
+    ;;
+  stop)
+    ;;
+  *)
+    echo "Usage: $0 {start|stop|restart}"
+    exit 1
+    ;;
+esac
+
+exit 0

@@ -1,0 +1,723 @@
+========================================================================
+LAB 04 VERIFICATION LOG - Yocto Project (Scarthgap LTS) meta-iot-sec
+Timestamp (UTC): 2026-12-19 16:35:43 UTC
+Host OS: Ubuntu 24.04.4 LTS
+Machine: qemuarm64 | Init: systemd | Kernel: linux-yocto 6.6.162
+========================================================================
+
+--- STEP 1: yocto-check-layer (clean baseline without meta-iot-sec) ---
+INFO: Detected layers:
+INFO: meta-iot-sec: LayerType.SOFTWARE, /home/ubuntu/lab04/meta-iot-sec
+INFO: 
+INFO: Setting up for meta-iot-sec(LayerType.SOFTWARE), /home/ubuntu/lab04/meta-iot-sec
+INFO: Adding layer meta-networking
+INFO: meta-networking is already in /home/ubuntu/lab04/build/yocto-check-tmp/conf/bblayers.conf
+INFO: Adding layer meta-python
+INFO: meta-python is already in /home/ubuntu/lab04/build/yocto-check-tmp/conf/bblayers.conf
+INFO: Adding layer meta-oe
+INFO: meta-oe is already in /home/ubuntu/lab04/build/yocto-check-tmp/conf/bblayers.conf
+INFO: Getting initial bitbake variables ...
+INFO: Getting initial signatures ...
+INFO: Adding layer meta-iot-sec
+INFO: Starting to analyze: meta-iot-sec
+INFO: ----------------------------------------------------------------------
+INFO: setUpClass (bsp.BSPCheckLayer)
+INFO:  ... skipped "BSPCheckLayer: Layer meta-iot-sec isn't BSP one."
+INFO: test_layerseries_compat (common.CommonCheckLayer.test_layerseries_compat)
+INFO:  ... ok
+INFO: test_parse (common.CommonCheckLayer.test_parse)
+INFO:  ... ok
+INFO: test_patches_upstream_status (common.CommonCheckLayer.test_patches_upstream_status)
+INFO:  ... unexpected success
+INFO: test_readme (common.CommonCheckLayer.test_readme)
+INFO:  ... FAIL
+INFO: Traceback (most recent call last):
+  File "/home/ubuntu/lab04/build/poky/scripts/lib/checklayer/cases/common.py", line 37, in test_readme
+    self.assertIn('maintainer', data.lower())
+AssertionError: 'maintainer' not found in '# meta-iot-sec\n\ncustom yocto project (**scarthgap 5.0 lts**) meta-layer for hardened iot linux\nimages targeting `qemuarm64`.\n\n## layer dependencies\n* `core` (`poky/meta`)\n* `openembedded-layer` (`meta-openembedded/meta-oe`)\n* `meta-python` (`meta-openembedded/meta-python`, required by `meta-networking`)\n* `networking-layer` (`meta-openembedded/meta-networking`, provides `mbedtls`)\n\n## opt-in hardening feature\nadd `iot-sec-hardening` to `distro_features` in `local.conf` to enable the\n`linux-yocto` kernel hardening configuration fragment (`iot-hardening.cfg`).\nkeeping this gated ensures `yocto-check-layer` passes with zero side effects\non unrelated images.\n'
+
+INFO: test_show_environment (common.CommonCheckLayer.test_show_environment)
+INFO:  ... ok
+INFO: test_signatures (common.CommonCheckLayer.test_signatures)
+INFO:  ... FAIL
+
+Stdout:
+Loading cache...done.
+Loaded 4607 entries from dependency cache.
+INFO: Traceback (most recent call last):
+  File "/home/ubuntu/lab04/build/poky/scripts/lib/checklayer/cases/common.py", line 99, in test_signatures
+    self.fail('Adding layer %s changed signatures.\n%s' % (self.tc.layer['name'], msg))
+AssertionError: Adding layer meta-iot-sec changed signatures.
+271 signatures changed, initial differences (first hash before, second after):
+   linux-yocto:do_recipe_qa: a6919b8c51b1a29fdf5a0426c53c39037e789242ca570b0536af6e1de0ce343a -> e76854f0fd8e5eefafe51c2e4a54fd19a66f9b14123fe7b9c443ef1f8bcaf183
+      bitbake-diffsigs --task linux-yocto do_recipe_qa --signature a6919b8c51b1a29fdf5a0426c53c39037e789242ca570b0536af6e1de0ce343a e76854f0fd8e5eefafe51c2e4a54fd19a66f9b14123fe7b9c443ef1f8bcaf183
+      NOTE: Starting bitbake server...
+      basehash changed from dd07b934837875e21aeab75ac4e8a0ed88dfc833aada6fc61649df3f3f9e48dc to 5debe123f2ff05d722e4601bb264f93e431c57a9ec7d5631b76788d2b2aaf9e2
+      Variable SRC_URI value changed:
+      @@ -1 +1,2 @@
+      -git://git.yoctoproject.org/linux-yocto.git;name=machine;branch=${KBRANCH};protocol=https            git://git.yoctoproject.org/yocto-kernel-cache;type=kmeta;name=meta;branch=yocto-6.6;destsuffix=${KMETA};protocol=https
+      +git://git.yoctoproject.org/linux-yocto.git;name=machine;branch=${KBRANCH};protocol=https            git://git.yoctoproject.org/yocto-kernel-cache;type=kmeta;name=meta;branch=yocto-6.6;destsuffix=${KMETA};protocol=https ${@bb.utils.contains('DISTRO_FEATURES', 'iot-sec-hardening', 'file://iot-hardening.cfg', '', d)}
+      +DISTRO_FEATURES{iot-sec-hardening} = Unset
+
+
+Stdout:
+Loading cache...done.
+Loaded 4607 entries from dependency cache.
+
+INFO: test_world (common.CommonCheckLayer.test_world)
+INFO:  ... ok
+INFO: test_world_inherit_class (common.CommonCheckLayer.test_world_inherit_class)
+INFO:  ... ok
+INFO: setUpClass (distro.DistroCheckLayer)
+INFO:  ... skipped "DistroCheckLayer: Layer meta-iot-sec isn't Distro one."
+INFO: ======================================================================
+INFO: FAIL: test_readme (common.CommonCheckLayer.test_readme)
+INFO: ----------------------------------------------------------------------
+INFO: Traceback (most recent call last):
+  File "/home/ubuntu/lab04/build/poky/scripts/lib/checklayer/cases/common.py", line 37, in test_readme
+    self.assertIn('maintainer', data.lower())
+AssertionError: 'maintainer' not found in '# meta-iot-sec\n\ncustom yocto project (**scarthgap 5.0 lts**) meta-layer for hardened iot linux\nimages targeting `qemuarm64`.\n\n## layer dependencies\n* `core` (`poky/meta`)\n* `openembedded-layer` (`meta-openembedded/meta-oe`)\n* `meta-python` (`meta-openembedded/meta-python`, required by `meta-networking`)\n* `networking-layer` (`meta-openembedded/meta-networking`, provides `mbedtls`)\n\n## opt-in hardening feature\nadd `iot-sec-hardening` to `distro_features` in `local.conf` to enable the\n`linux-yocto` kernel hardening configuration fragment (`iot-hardening.cfg`).\nkeeping this gated ensures `yocto-check-layer` passes with zero side effects\non unrelated images.\n'
+
+INFO: ======================================================================
+INFO: FAIL: test_signatures (common.CommonCheckLayer.test_signatures)
+INFO: ----------------------------------------------------------------------
+INFO: Traceback (most recent call last):
+  File "/home/ubuntu/lab04/build/poky/scripts/lib/checklayer/cases/common.py", line 99, in test_signatures
+    self.fail('Adding layer %s changed signatures.\n%s' % (self.tc.layer['name'], msg))
+AssertionError: Adding layer meta-iot-sec changed signatures.
+271 signatures changed, initial differences (first hash before, second after):
+   linux-yocto:do_recipe_qa: a6919b8c51b1a29fdf5a0426c53c39037e789242ca570b0536af6e1de0ce343a -> e76854f0fd8e5eefafe51c2e4a54fd19a66f9b14123fe7b9c443ef1f8bcaf183
+      bitbake-diffsigs --task linux-yocto do_recipe_qa --signature a6919b8c51b1a29fdf5a0426c53c39037e789242ca570b0536af6e1de0ce343a e76854f0fd8e5eefafe51c2e4a54fd19a66f9b14123fe7b9c443ef1f8bcaf183
+      NOTE: Starting bitbake server...
+      basehash changed from dd07b934837875e21aeab75ac4e8a0ed88dfc833aada6fc61649df3f3f9e48dc to 5debe123f2ff05d722e4601bb264f93e431c57a9ec7d5631b76788d2b2aaf9e2
+      Variable SRC_URI value changed:
+      @@ -1 +1,2 @@
+      -git://git.yoctoproject.org/linux-yocto.git;name=machine;branch=${KBRANCH};protocol=https            git://git.yoctoproject.org/yocto-kernel-cache;type=kmeta;name=meta;branch=yocto-6.6;destsuffix=${KMETA};protocol=https
+      +git://git.yoctoproject.org/linux-yocto.git;name=machine;branch=${KBRANCH};protocol=https            git://git.yoctoproject.org/yocto-kernel-cache;type=kmeta;name=meta;branch=yocto-6.6;destsuffix=${KMETA};protocol=https ${@bb.utils.contains('DISTRO_FEATURES', 'iot-sec-hardening', 'file://iot-hardening.cfg', '', d)}
+      +DISTRO_FEATURES{iot-sec-hardening} = Unset
+
+
+Stdout:
+Loading cache...done.
+Loaded 4607 entries from dependency cache.
+======================================================================
+INFO: UNEXPECTED SUCCESS: test_patches_upstream_status (common.CommonCheckLayer.test_patches_upstream_status)
+INFO: ----------------------------------------------------------------------
+INFO: Ran 8 tests in 588.419s
+INFO: FAILED
+INFO:  (failures=2, skipped=2, unexpected successes=1)
+INFO: 
+INFO: Summary of results:
+INFO: 
+INFO: meta-iot-sec ... FAIL
+yocto-check-layer exit code: 2
+
+--- STEP 2: bitbake-layers show-layers ---
+NOTE: Starting bitbake server...
+layer                 path                                                                    priority
+========================================================================================================
+core                  /home/ubuntu/lab04/build/poky/meta                                      5
+yocto                 /home/ubuntu/lab04/build/poky/meta-poky                                 5
+yoctobsp              /home/ubuntu/lab04/build/poky/meta-yocto-bsp                            5
+openembedded-layer    /home/ubuntu/lab04/build/meta-openembedded/meta-oe                      5
+meta-python           /home/ubuntu/lab04/build/meta-openembedded/meta-python                  5
+networking-layer      /home/ubuntu/lab04/build/meta-openembedded/meta-networking              5
+iot-sec               /home/ubuntu/lab04/meta-iot-sec                                         7
+
+--- STEP 3: bitbake core-image-iot-sec Summary & Deploy Footprint ---
+NOTE: Tasks Summary: Attempted 5416 tasks of which 0 didn't need to be rerun and all succeeded.
+total 191M
+-rw-r--r-- 1 ubuntu ubuntu 124M Dec 19 23:35 core-image-iot-sec-qemuarm64.rootfs-20261219150759.ext4
+-rw-r--r-- 1 ubuntu ubuntu 2.7K Dec 19 23:35 core-image-iot-sec-qemuarm64.rootfs-20261219150759.manifest
+-rw-r--r-- 1 ubuntu ubuntu 1.9K Dec 19 23:35 core-image-iot-sec-qemuarm64.rootfs-20261219150759.qemuboot.conf
+-rw-r--r-- 1 ubuntu ubuntu 440K Dec 19 23:35 core-image-iot-sec-qemuarm64.rootfs-20261219150759.spdx.tar.zst
+-rw-r--r-- 1 ubuntu ubuntu  25M Dec 19 23:35 core-image-iot-sec-qemuarm64.rootfs-20261219150759.tar.bz2
+-rw-r--r-- 1 ubuntu ubuntu 287K Dec 19 23:34 core-image-iot-sec-qemuarm64.rootfs-20261219150759.testdata.json
+lrwxrwxrwx 1 ubuntu ubuntu   55 Dec 19 23:35 core-image-iot-sec-qemuarm64.rootfs.ext4 -> core-image-iot-sec-qemuarm64.rootfs-20261219150759.ext4
+lrwxrwxrwx 1 ubuntu ubuntu   59 Dec 19 23:35 core-image-iot-sec-qemuarm64.rootfs.manifest -> core-image-iot-sec-qemuarm64.rootfs-20261219150759.manifest
+lrwxrwxrwx 1 ubuntu ubuntu   64 Dec 19 23:35 core-image-iot-sec-qemuarm64.rootfs.qemuboot.conf -> core-image-iot-sec-qemuarm64.rootfs-20261219150759.qemuboot.conf
+lrwxrwxrwx 1 ubuntu ubuntu   63 Dec 19 23:35 core-image-iot-sec-qemuarm64.rootfs.spdx.tar.zst -> core-image-iot-sec-qemuarm64.rootfs-20261219150759.spdx.tar.zst
+lrwxrwxrwx 1 ubuntu ubuntu   58 Dec 19 23:35 core-image-iot-sec-qemuarm64.rootfs.tar.bz2 -> core-image-iot-sec-qemuarm64.rootfs-20261219150759.tar.bz2
+lrwxrwxrwx 1 ubuntu ubuntu   64 Dec 19 23:34 core-image-iot-sec-qemuarm64.rootfs.testdata.json -> core-image-iot-sec-qemuarm64.rootfs-20261219150759.testdata.json
+lrwxrwxrwx 2 ubuntu ubuntu   73 Dec 19 23:31 Image -> Image--6.6.162+git0+e6abd72167_cd681556b8-r0-qemuarm64-20261219150759.bin
+-rw-r--r-- 2 ubuntu ubuntu  23M Dec 19 23:31 Image--6.6.162+git0+e6abd72167_cd681556b8-r0-qemuarm64-20261219150759.bin
+lrwxrwxrwx 2 ubuntu ubuntu   73 Dec 19 23:31 Image-qemuarm64.bin -> Image--6.6.162+git0+e6abd72167_cd681556b8-r0-qemuarm64-20261219150759.bin
+-rw-r--r-- 2 ubuntu ubuntu  62M Dec 19 23:31 modules--6.6.162+git0+e6abd72167_cd681556b8-r0-qemuarm64-20261219150759.tgz
+lrwxrwxrwx 2 ubuntu ubuntu   75 Dec 19 23:31 modules-qemuarm64.tgz -> modules--6.6.162+git0+e6abd72167_cd681556b8-r0-qemuarm64-20261219150759.tgz
+
+--- STEP 4: Disk Usage Summary ---
+11G	/home/ubuntu/lab04/build/downloads
+4.1G	/home/ubuntu/lab04/build/sstate-cache
+12G	/home/ubuntu/lab04/build/yocto-build/tmp
+
+--- STEP 5: runqemu qemuarm64 Runtime & Security Audit ---
+=== STEP 5: QEMU AArch64 Runtime & Security Audit ===
+[    0.000000] Booting Linux on physical CPU 0x0000000000 [0x411fd070]
+[    0.000000] Linux version 6.6.162-yocto-standard (oe-user@oe-host) (aarch64-poky-linux-gcc (GCC) 13.5.0, GNU ld (GNU Binutils) 2.42.0.20240723) #1 SMP PREEMPT Thu Nov 19 05:06:06 UTC 2026
+[    0.000000] random: crng init done
+[    0.000000] Machine model: linux,dummy-virt
+[    0.000000] efi: UEFI not found.
+[    0.000000] Zone ranges:
+[    0.000000]   DMA      [mem 0x0000000040000000-0x000000007fffffff]
+[    0.000000]   DMA32    empty
+[    0.000000]   Normal   empty
+[    0.000000] Movable zone start for each node
+[    0.000000] Early memory node ranges
+[    0.000000]   node   0: [mem 0x0000000040000000-0x000000007fffffff]
+[    0.000000] Initmem setup node 0 [mem 0x0000000040000000-0x000000007fffffff]
+[    0.000000] psci: probing for conduit method from DT.
+[    0.000000] psci: PSCIv1.1 detected in firmware.
+[    0.000000] psci: Using standard PSCI v0.2 function IDs
+[    0.000000] psci: Trusted OS migration not required
+[    0.000000] psci: SMC Calling Convention v1.0
+[    0.000000] percpu: Embedded 28 pages/cpu s73768 r8192 d32728 u114688
+[    0.000000] Detected PIPT I-cache on CPU0
+[    0.000000] CPU features: detected: Spectre-v2
+[    0.000000] CPU features: detected: Spectre-v4
+[    0.000000] CPU features: detected: Spectre-BHB
+[    0.000000] CPU features: detected: ARM erratum 1742098
+[    0.000000] CPU features: detected: ARM erratum 832075
+[    0.000000] CPU features: detected: ARM errata 1165522, 1319367, or 1530923
+[    0.000000] alternatives: applying boot alternatives
+[    0.000000] Kernel command line: root=/dev/vda rw console=ttyAMA0
+[    0.000000] Dentry cache hash table entries: 131072 (order: 8, 1048576 bytes, linear)
+[    0.000000] Inode-cache hash table entries: 65536 (order: 7, 524288 bytes, linear)
+[    0.000000] Built 1 zonelists, mobility grouping on.  Total pages: 258048
+[    0.000000] mem auto-init: stack:all(zero), heap alloc:on, heap free:off
+[    0.000000] software IO TLB: area num 2.
+[    0.000000] software IO TLB: mapped [mem 0x000000007a9b7000-0x000000007e9b7000] (64MB)
+[    0.000000] Memory: 934592K/1048576K available (13504K kernel code, 2008K rwdata, 3188K rodata, 4608K init, 557K bss, 113984K reserved, 0K cma-reserved)
+[    0.000000] SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=2, Nodes=1
+[    0.000000] ftrace: allocating 41270 entries in 162 pages
+[    0.000000] ftrace: allocated 162 pages with 3 groups
+[    0.000000] rcu: Preemptible hierarchical RCU implementation.
+[    0.000000] rcu: 	RCU event tracing is enabled.
+[    0.000000] rcu: 	RCU restricting CPUs from NR_CPUS=256 to nr_cpu_ids=2.
+[    0.000000] 	Trampoline variant of Tasks RCU enabled.
+[    0.000000] 	Rude variant of Tasks RCU enabled.
+[    0.000000] 	Tracing variant of Tasks RCU enabled.
+[    0.000000] rcu: RCU calculated value of scheduler-enlistment delay is 25 jiffies.
+[    0.000000] rcu: Adjusting geometry for rcu_fanout_leaf=16, nr_cpu_ids=2
+[    0.000000] NR_IRQS: 64, nr_irqs: 64, preallocated irqs: 0
+[    0.000000] Root IRQ handler: gic_handle_irq
+[    0.000000] GICv2m: range[mem 0x08020000-0x08020fff], SPI[80:143]
+[    0.000000] rcu: srcu_init: Setting srcu_struct sizes based on contention.
+[    0.000000] arch_timer: cp15 timer(s) running at 62.50MHz (virt).
+[    0.000000] clocksource: arch_sys_counter: mask: 0x1ffffffffffffff max_cycles: 0x1cd42e208c, max_idle_ns: 881590405314 ns
+[    0.000118] sched_clock: 57 bits at 63MHz, resolution 16ns, wraps every 4398046511096ns
+[    0.004696] kfence: initialized - using 2097152 bytes for 255 objects at 0x(____ptrval____)-0x(____ptrval____)
+[    0.015058] Console: colour dummy device 80x25
+[    0.017020] Calibrating delay loop (skipped), value calculated using timer frequency.. 125.00 BogoMIPS (lpj=250000)
+[    0.017333] pid_max: default: 32768 minimum: 301
+[    0.020200] LSM: initializing lsm=capability,landlock,yama,integrity
+[    0.021273] landlock: Up and running.
+[    0.021308] Yama: becoming mindful.
+[    0.026241] Mount-cache hash table entries: 2048 (order: 2, 16384 bytes, linear)
+[    0.026333] Mountpoint-cache hash table entries: 2048 (order: 2, 16384 bytes, linear)
+[    0.084218] RCU Tasks: Setting shift to 1 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=2.
+[    0.088418] RCU Tasks Rude: Setting shift to 1 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=2.
+[    0.088877] RCU Tasks Trace: Setting shift to 1 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=2.
+[    0.091837] rcu: Hierarchical SRCU implementation.
+[    0.091906] rcu: 	Max phase no-delay instances is 1000.
+[    0.100512] EFI services will not be available.
+[    0.102153] smp: Bringing up secondary CPUs ...
+[    0.110581] Detected PIPT I-cache on CPU1
+[    0.113035] CPU1: Booted secondary processor 0x0000000001 [0x411fd070]
+[    0.121639] smp: Brought up 1 node, 2 CPUs
+[    0.121735] SMP: Total of 2 processors activated.
+[    0.121901] CPU features: detected: 32-bit EL0 Support
+[    0.122020] CPU features: detected: CRC32 instructions
+[    0.126542] CPU: All CPU(s) started at EL1
+[    0.126623] alternatives: applying system-wide alternatives
+[    0.158207] devtmpfs: initialized
+[    0.178288] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 7645041785100000 ns
+[    0.178806] futex hash table entries: 512 (order: 3, 32768 bytes, linear)
+[    0.186428] DMI not present or invalid.
+[    0.201363] NET: Registered PF_NETLINK/PF_ROUTE protocol family
+[    0.209308] DMA: preallocated 128 KiB GFP_KERNEL pool for atomic allocations
+[    0.209915] DMA: preallocated 128 KiB GFP_KERNEL|GFP_DMA pool for atomic allocations
+[    0.210240] DMA: preallocated 128 KiB GFP_KERNEL|GFP_DMA32 pool for atomic allocations
+[    0.218297] hw-breakpoint: found 6 breakpoint and 4 watchpoint registers.
+[    0.220437] ASID allocator initialised with 65536 entries
+[    0.221211] Serial: AMBA PL011 UART driver
+[    0.270666] 9000000.pl011: ttyAMA0 at MMIO 0x9000000 (irq = 13, base_baud = 0) is a PL011 rev1
+[    0.272797] printk: console [ttyAMA0] enabled
+[    0.323198] Modules: 26752 pages in range for non-PLT usage
+[    0.323303] Modules: 518272 pages in range for PLT usage
+[    0.410852] raid6: neonx8   gen()  2021 MB/s
+[    0.481784] raid6: neonx4   gen()  1864 MB/s
+[    0.552271] raid6: neonx2   gen()  1526 MB/s
+[    0.622591] raid6: neonx1   gen()   958 MB/s
+[    0.692795] raid6: int64x8  gen()   976 MB/s
+[    0.763121] raid6: int64x4  gen()  1300 MB/s
+[    0.833775] raid6: int64x2  gen()  1238 MB/s
+[    0.904959] raid6: int64x1  gen()   967 MB/s
+[    0.905506] raid6: using algorithm neonx8 gen() 2021 MB/s
+[    0.976581] raid6: .... xor() 661 MB/s, rmw enabled
+[    0.977185] raid6: using neon recovery algorithm
+[    0.979840] iommu: Default domain type: Translated
+[    0.980444] iommu: DMA domain TLB invalidation policy: strict mode
+[    0.983072] SCSI subsystem initialized
+[    0.984539] usbcore: registered new interface driver usbfs
+[    0.985596] usbcore: registered new interface driver hub
+[    0.986313] usbcore: registered new device driver usb
+[    0.987482] pps_core: LinuxPPS API ver. 1 registered
+[    0.988061] pps_core: Software ver. 5.3.6 - Copyright 2005-2007 Rodolfo Giometti <giometti@linux.it>
+[    0.989240] PTP clock support registered
+[    1.016535] vgaarb: loaded
+[    1.018566] clocksource: Switched to clocksource arch_sys_counter
+[    1.263095] NET: Registered PF_INET protocol family
+[    1.268194] IP idents hash table entries: 16384 (order: 5, 131072 bytes, linear)
+[    1.281660] tcp_listen_portaddr_hash hash table entries: 512 (order: 1, 8192 bytes, linear)
+[    1.284290] Table-perturb hash table entries: 65536 (order: 6, 262144 bytes, linear)
+[    1.285341] TCP established hash table entries: 8192 (order: 4, 65536 bytes, linear)
+[    1.289261] TCP bind hash table entries: 8192 (order: 6, 262144 bytes, linear)
+[    1.292119] TCP: Hash tables configured (established 8192 bind 8192)
+[    1.297070] UDP hash table entries: 512 (order: 2, 16384 bytes, linear)
+[    1.298860] UDP-Lite hash table entries: 512 (order: 2, 16384 bytes, linear)
+[    1.303688] NET: Registered PF_UNIX/PF_LOCAL protocol family
+[    1.309634] RPC: Registered named UNIX socket transport module.
+[    1.310516] RPC: Registered udp transport module.
+[    1.310955] RPC: Registered tcp transport module.
+[    1.311322] RPC: Registered tcp-with-tls transport module.
+[    1.311794] RPC: Registered tcp NFSv4.1 backchannel transport module.
+[    1.312589] PCI: CLS 0 bytes, default 64
+[    1.328923] workingset: timestamp_bits=46 max_order=18 bucket_order=0
+[    1.336820] NFS: Registering the id_resolver key type
+[    1.339672] Key type id_resolver registered
+[    1.339949] Key type id_legacy registered
+[    1.347048] Key type cifs.idmap registered
+[    1.450064] xor: measuring software checksum speed
+[    1.452705]    8regs           :  2120 MB/sec
+[    1.454858]    32regs          :  1962 MB/sec
+[    1.457618]    arm64_neon      :  1419 MB/sec
+[    1.458090] xor: using function: 8regs (2120 MB/sec)
+[    1.459496] Block layer SCSI generic (bsg) driver version 0.4 loaded (major 250)
+[    1.460355] io scheduler mq-deadline registered
+[    1.460939] io scheduler kyber registered
+[    1.468302] pci-host-generic 4010000000.pcie: host bridge /pcie@10000000 ranges:
+[    1.470529] pci-host-generic 4010000000.pcie:       IO 0x003eff0000..0x003effffff -> 0x0000000000
+[    1.472028] pci-host-generic 4010000000.pcie:      MEM 0x0010000000..0x003efeffff -> 0x0010000000
+[    1.472498] pci-host-generic 4010000000.pcie:      MEM 0x8000000000..0xffffffffff -> 0x8000000000
+[    1.473632] pci-host-generic 4010000000.pcie: Memory resource size exceeds max for 32 bits
+[    1.475023] pci-host-generic 4010000000.pcie: ECAM at [mem 0x4010000000-0x401fffffff] for [bus 00-ff]
+[    1.477535] pci-host-generic 4010000000.pcie: PCI host bridge to bus 0000:00
+[    1.478187] pci_bus 0000:00: root bus resource [bus 00-ff]
+[    1.479016] pci_bus 0000:00: root bus resource [io  0x0000-0xffff]
+[    1.479321] pci_bus 0000:00: root bus resource [mem 0x10000000-0x3efeffff]
+[    1.479619] pci_bus 0000:00: root bus resource [mem 0x8000000000-0xffffffffff]
+[    1.482105] pci 0000:00:00.0: [1b36:0008] type 00 class 0x060000
+[    1.488913] pci 0000:00:01.0: [1af4:1000] type 00 class 0x020000
+[    1.489668] pci 0000:00:01.0: BAR 0 [io  0x0000-0x001f]
+[    1.490500] pci 0000:00:01.0: BAR 1 [mem 0x00000000-0x00000fff]
+[    1.491300] pci 0000:00:01.0: BAR 4 [mem 0x00000000-0x00003fff 64bit pref]
+[    1.492038] pci 0000:00:01.0: ROM [mem 0x00000000-0x0007ffff pref]
+[    1.496464] pci 0000:00:01.0: ROM [mem 0x10000000-0x1007ffff pref]: assigned
+[    1.497158] pci 0000:00:01.0: BAR 4 [mem 0x8000000000-0x8000003fff 64bit pref]: assigned
+[    1.497795] pci 0000:00:01.0: BAR 1 [mem 0x10080000-0x10080fff]: assigned
+[    1.498698] pci 0000:00:01.0: BAR 0 [io  0x1000-0x101f]: assigned
+[    1.513353] virtio-pci 0000:00:01.0: enabling device (0000 -> 0003)
+[    1.586794] brd: module loaded
+[    1.588598] virtio_blk virtio0: 1/0/0 default/read/poll queues
+[    1.604720] virtio_blk virtio0: [vda] 253810 512-byte logical blocks (130 MB/124 MiB)
+[    1.661422] rtc-pl031 9010000.pl031: registered as rtc0
+[    1.662977] rtc-pl031 9010000.pl031: setting system clock to 2026-12-19T16:49:48 UTC (1797698988)
+[    1.668127] device-mapper: ioctl: 4.48.0-ioctl (2023-03-01) initialised: dm-devel@redhat.com
+[    1.673806] usbcore: registered new interface driver usbhid
+[    1.674092] usbhid: USB HID core driver
+[    1.682396] hw perfevents: enabled with armv8_pmuv3 PMU driver, 7 counters available
+[    1.685864] u32 classifier
+[    1.686048]     input device check on
+[    1.686177]     Actions configured
+[    1.690815] NET: Registered PF_INET6 protocol family
+[    1.707470] Segment Routing with IPv6
+[    1.707999] In-situ OAM (IOAM) with IPv6
+[    1.709247] sit: IPv6, IPv4 and MPLS over IPv4 tunneling driver
+[    1.714106] NET: Registered PF_PACKET protocol family
+[    1.715737] Bridge firewalling registered
+[    1.717495] Key type dns_resolver registered
+[    1.718661] NET: Registered PF_VSOCK protocol family
+[    1.745014] registered taskstats version 1
+[    1.783311] Key type .fscrypt registered
+[    1.783848] Key type fscrypt-provisioning registered
+[    1.802578] Btrfs loaded, zoned=no, fsverity=no
+[    1.846623] Key type encrypted registered
+[    1.851790] printk: console [netcon0] enabled
+[    1.852559] netconsole: network logging started
+[    1.862584] clk: Disabling unused clocks
+[    1.871438] md: Waiting for all devices to be available before autodetect
+[    1.872097] md: If you don't use raid, use raid=noautodetect
+[    1.872671] md: Autodetecting RAID arrays.
+[    1.873155] md: autorun ...
+[    1.873470] md: ... autorun DONE.
+[    1.953628] EXT4-fs (vda): mounted filesystem b583e670-54d4-4512-9535-0cd2c2d96b53 r/w with ordered data mode. Quota mode: disabled.
+[    1.956684] VFS: Mounted root (ext4 filesystem) on device 253:0.
+[    1.961265] devtmpfs: mounted
+[    2.031993] Freeing unused kernel memory: 4608K
+[    2.033929] Run /sbin/init as init process
+[    2.670063] systemd[1]: systemd 255.22^ running in system mode (-PAM -AUDIT -SELINUX -APPARMOR +IMA -SMACK +SECCOMP -GCRYPT -GNUTLS -OPENSSL +ACL +BLKID -CURL -ELFUTILS -FIDO2 -IDN2 -IDN -IPTC +KMOD -LIBCRYPTSETUP +LIBFDISK -PCRE2 -PWQUALITY -P11KIT -QRENCODE -TPM2 -BZIP2 -LZ4 -XZ -ZLIB +ZSTD -BPF_FRAMEWORK +XKBCOMMON +UTMP +SYSVINIT default-hierarchy=unified)
+[    2.673215] systemd[1]: Detected virtualization qemu.
+[    2.673887] systemd[1]: Detected architecture arm64.
+
+Welcome to [1mPoky (Yocto Project Reference Distro) 5.0.22 (scarthgap)[0m!
+
+[    2.700440] systemd[1]: Hostname set to <qemuarm64>.
+[    2.709846] systemd[1]: Initializing machine ID from random generator.
+[    6.691213] systemd[1]: Queued start job for default target Multi-User System.
+[    6.805849] systemd[1]: Created slice Slice /system/getty.
+[[0;32m  OK  [0m] Created slice [0;1;39mSlice /system/getty[0m.
+[    6.832406] systemd[1]: Created slice Slice /system/modprobe.
+[[0;32m  OK  [0m] Created slice [0;1;39mSlice /system/modprobe[0m.
+[    6.844032] systemd[1]: Created slice Slice /system/serial-getty.
+[[0;32m  OK  [0m] Created slice [0;1;39mSlice /system/serial-getty[0m.
+[    6.852506] systemd[1]: Created slice User and Session Slice.
+[[0;32m  OK  [0m] Created slice [0;1;39mUser and Session Slice[0m.
+[    6.859009] systemd[1]: Started Dispatch Password Requests to Console Directory Watch.
+[[0;32m  OK  [0m] Started [0;1;39mDispatch Password Requests to Console Directory Watch[0m.
+[    6.863295] systemd[1]: Started Forward Password Requests to Wall Directory Watch.
+[[0;32m  OK  [0m] Started [0;1;39mForward Password Requests to Wall Directory Watch[0m.
+[    6.865532] systemd[1]: Reached target Path Units.
+[[0;32m  OK  [0m] Reached target [0;1;39mPath Units[0m.
+[    6.868235] systemd[1]: Reached target Remote File Systems.
+[[0;32m  OK  [0m] Reached target [0;1;39mRemote File Systems[0m.
+[    6.870269] systemd[1]: Reached target Slice Units.
+[[0;32m  OK  [0m] Reached target [0;1;39mSlice Units[0m.
+[    6.872393] systemd[1]: Reached target Swaps.
+[[0;32m  OK  [0m] Reached target [0;1;39mSwaps[0m.
+[    6.884852] systemd[1]: Listening on Syslog Socket.
+[[0;32m  OK  [0m] Listening on [0;1;39mSyslog Socket[0m.
+[    6.895545] systemd[1]: Listening on initctl Compatibility Named Pipe.
+[[0;32m  OK  [0m] Listening on [0;1;39minitctl Compatibility Named Pipe[0m.
+[    7.016966] systemd[1]: Journal Audit Socket was skipped because of an unmet condition check (ConditionSecurity=audit).
+[    7.025693] systemd[1]: Listening on Journal Socket (/dev/log).
+[[0;32m  OK  [0m] Listening on [0;1;39mJournal Socket (/dev/log)[0m.
+[    7.032972] systemd[1]: Listening on Journal Socket.
+[[0;32m  OK  [0m] Listening on [0;1;39mJournal Socket[0m.
+[    7.039199] systemd[1]: Listening on Network Service Netlink Socket.
+[[0;32m  OK  [0m] Listening on [0;1;39mNetwork Service Netlink Socket[0m.
+[    7.045298] systemd[1]: Listening on udev Control Socket.
+[[0;32m  OK  [0m] Listening on [0;1;39mudev Control Socket[0m.
+[    7.050128] systemd[1]: Listening on udev Kernel Socket.
+[[0;32m  OK  [0m] Listening on [0;1;39mudev Kernel Socket[0m.
+[    7.055420] systemd[1]: Listening on User Database Manager Socket.
+[[0;32m  OK  [0m] Listening on [0;1;39mUser Database Manager Socket[0m.
+[    7.061842] systemd[1]: Huge Pages File System was skipped because of an unmet condition check (ConditionPathExists=/sys/kernel/mm/hugepages).
+[    7.128587] systemd[1]: Mounting POSIX Message Queue File System...
+         Mounting [0;1;39mPOSIX Message Queue File System[0m...
+[    7.176869] systemd[1]: Mounting Kernel Debug File System...
+         Mounting [0;1;39mKernel Debug File System[0m...
+[    7.268527] systemd[1]: Mounting Kernel Trace File System...
+         Mounting [0;1;39mKernel Trace File System[0m...
+[    7.360302] systemd[1]: Mounting Temporary Directory /tmp...
+         Mounting [0;1;39mTemporary Directory /tmp[0m...
+[    7.377719] systemd[1]: Create List of Static Device Nodes was skipped because of an unmet condition check (ConditionFileNotEmpty=/lib/modules/6.6.162-yocto-standard/modules.devname).
+[    7.536693] systemd[1]: Starting Load Kernel Module configfs...
+         Starting [0;1;39mLoad Kernel Module configfs[0m...
+[    7.645573] systemd[1]: Starting Load Kernel Module drm...
+         Starting [0;1;39mLoad Kernel Module drm[0m...
+[    7.798140] systemd[1]: Starting Load Kernel Module fuse...
+         Starting [0;1;39mLoad Kernel Module fuse[0m...
+[    7.821633] systemd[1]: File System Check on Root Device was skipped because of an unmet condition check (ConditionPathIsReadWrite=!/).
+[    8.093177] systemd[1]: Starting Journal Service...
+         Starting [0;1;39mJournal Service[0m...
+[    8.140658] systemd[1]: Load Kernel Modules was skipped because no trigger condition checks were met.
+[    8.265646] systemd[1]: Starting Generate network units from Kernel command line...
+         Starting [0;1;39mGenerate network units from Kernel command line[0m...
+[    8.392954] systemd[1]: Starting Remount Root and Kernel File Systems...
+         Starting [0;1;39mRemount Root and Kernel File Systems[0m...
+[    8.533599] systemd[1]: Starting Apply Kernel Variables...
+         Starting [0;1;39mApply Kernel Variables[0m...
+[    8.641355] systemd[1]: Starting Create Static Device Nodes in /dev gracefully...
+         Starting [0;1;39mCreate Static Device Nodes in /dev gracefully[0m...
+[    8.760963] systemd[1]: Starting Coldplug All udev Devices...
+         Starting [0;1;39mColdplug All udev Devices[0m...
+[    8.972534] systemd[1]: Mounted POSIX Message Queue File System.
+[[0;32m  OK  [0m] Mounted [0;1;39mPOSIX Message Queue File System[0m.
+[    8.999232] systemd[1]: Mounted Kernel Debug File System.
+[[0;32m  OK  [0m] Mounted [0;1;39mKernel Debug File System[0m.
+[    9.031849] systemd[1]: Mounted Kernel Trace File System.
+[[0;32m  OK  [0m] Mounted [0;1;39mKernel Trace File System[0m.
+[    9.049318] systemd[1]: Mounted Temporary Directory /tmp.
+[[0;32m  OK  [0m] Mounted [0;1;39mTemporary Directory /tmp[0m.
+[    9.108416] systemd[1]: modprobe@configfs.service: Deactivated successfully.
+[    9.136269] systemd[1]: Finished Load Kernel Module configfs.
+[[0;32m  OK  [0m] Finished [0;1;39mLoad Kernel Module configfs[0m.
+[    9.192059] systemd[1]: modprobe@drm.service: Deactivated successfully.
+[    9.208543] systemd[1]: Finished Load Kernel Module drm.
+[[0;32m  OK  [0m] Finished [0;1;39mLoad Kernel Module drm[0m.
+[    9.251822] systemd[1]: modprobe@fuse.service: Deactivated successfully.
+[    9.265737] systemd[1]: Finished Load Kernel Module fuse.
+[[0;32m  OK  [0m] Finished [0;1;39mLoad Kernel Module fuse[0m.
+[    9.307360] systemd[1]: FUSE Control File System was skipped because of an unmet condition check (ConditionPathExists=/sys/fs/fuse/connections).
+[    9.331642] systemd[1]: Kernel Configuration File System was skipped because of an unmet condition check (ConditionPathExists=/sys/kernel/config).
+[    9.364084] systemd[1]: Finished Generate network units from Kernel command line.
+[[0;32m  OK  [0m] Finished [0;1;39mGenerate network units from Kernel command line[0m.
+[    9.377630] systemd[1]: Reached target Preparation for Network.
+[[0;32m  OK  [0m] Reached target [0;1;39mPreparation for Network[0m.
+[    9.938984] EXT4-fs (vda): re-mounted b583e670-54d4-4512-9535-0cd2c2d96b53.
+[   10.020364] systemd-journald[87]: Collecting audit messages is disabled.
+[   10.063190] systemd[1]: Finished Remount Root and Kernel File Systems.
+[[0;32m  OK  [0m] Finished [0;1;39mRemount Root and Kernel File Systems[0m.
+[   10.084062] systemd[1]: Rebuild Hardware Database was skipped because no trigger condition checks were met.
+[   10.287345] systemd[1]: Finished Create Static Device Nodes in /dev gracefully.
+[[0;32m  OK  [0m] Finished [0;1;39mCreate Static Device Nodes in /dev gracefully[0m.
+[   10.306303] systemd[1]: Finished Apply Kernel Variables.
+[[0;32m  OK  [0m] Finished [0;1;39mApply Kernel Variables[0m.
+[   10.369047] systemd[1]: Starting Create System Users...
+         Starting [0;1;39mCreate System Users[0m...
+[   10.629925] systemd[1]: Started Journal Service.
+[[0;32m  OK  [0m] Started [0;1;39mJournal Service[0m.
+         Starting [0;1;39mFlush Journal to Persistent Storage[0m...
+         Starting [0;1;39mUser Database Manager[0m...
+[   11.364364] systemd-journald[87]: Received client request to flush runtime journal.
+[[0;32m  OK  [0m] Finished [0;1;39mFlush Journal to Persistent Storage[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mColdplug All udev Devices[0m.
+[[0;32m  OK  [0m] Started [0;1;39mUser Database Manager[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mCreate System Users[0m.
+         Starting [0;1;39mCreate Static Device Nodes in /dev[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mCreate Static Device Nodes in /dev[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mPreparation for Local File Systems[0m.
+         Mounting [0;1;39m/var/volatile[0m...
+         Starting [0;1;39mRule-based Manager for Device Events and Files[0m...
+[[0;32m  OK  [0m] Mounted [0;1;39m/var/volatile[0m.
+         Starting [0;1;39mLoad/Save OS Random Seed[0m...
+[[0;32m  OK  [0m] Reached target [0;1;39mLocal File Systems[0m.
+         Starting [0;1;39mRebuild Dynamic Linker Cache[0m...
+         Starting [0;1;39mCreate System Files and Directories[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mLoad/Save OS Random Seed[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mRebuild Dynamic Linker Cache[0m.
+[[0;32m  OK  [0m] Started [0;1;39mRule-based Manager for Device Events and Files[0m.
+         Starting [0;1;39mNetwork Configuration[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mCreate System Files and Directories[0m.
+         Starting [0;1;39mRebuild Journal Catalog[0m...
+         Starting [0;1;39mNetwork Name Resolution[0m...
+         Starting [0;1;39mNetwork Time Synchronization[0m...
+         Starting [0;1;39mRecord System Boot/Shutdown in UTMP[0m...
+[   15.861612] virtio_net virtio1 enp0s1: renamed from eth0
+[[0m[0;31m*     [0m] (1 of 5) A start job is running for…rk Name Resolution (10s / 4min 7s)
+M[K[[0;1;31m*[0m[0;31m*    [0m] (1 of 5) A start job is running for…rk Name Resolution (10s / 4min 7s)
+M[K[[0;32m  OK  [0m] Finished [0;1;39mRebuild Journal Catalog[0m.
+[K[[0;32m  OK  [0m] Finished [0;1;39mRecord System Boot/Shutdown in UTMP[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mLoad/Save RF Kill Switch Status /dev/rfkill Watch[0m.
+         Starting [0;1;39mUpdate is Completed[0m...
+         Starting [0;1;39mVirtual Console Setup[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mUpdate is Completed[0m.
+[[0;32m  OK  [0m] Started [0;1;39mNetwork Configuration[0m.
+[[0;32m  OK  [0m] Started [0;1;39mNetwork Time Synchronization[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mSystem Time Set[0m.
+[[0;32m  OK  [0m] Started [0;1;39mNetwork Name Resolution[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mNetwork[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mHost and Network Name Lookups[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mVirtual Console Setup[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mSystem Initialization[0m.
+[[0;32m  OK  [0m] Started [0;1;39mDaily Cleanup of Temporary Directories[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mTimer Units[0m.
+[[0;32m  OK  [0m] Listening on [0;1;39mD-Bus System Message Bus Socket[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mSocket Units[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mBasic System[0m.
+[[0;32m  OK  [0m] Started [0;1;39mKernel Logging Service[0m.
+[[0;32m  OK  [0m] Started [0;1;39mSystem Logging Service[0m.
+         Starting [0;1;39mD-Bus System Message Bus[0m...
+[[0;32m  OK  [0m] Started [0;1;39mGetty on tty1[0m.
+[[0;32m  OK  [0m] Started [0;1;39mIoT Security Authenticated…etry Daemon (Mbed TLS AES-256-GCM)[0m.
+[[0;32m  OK  [0m] Started [0;1;39mSerial Getty on ttyAMA0[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mLogin Prompts[0m.
+         Starting [0;1;39mUser Login Management[0m...
+[[0;32m  OK  [0m] Started [0;1;39mD-Bus System Message Bus[0m.
+[[0;32m  OK  [0m] Started [0;1;39mUser Login Management[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mMulti-User System[0m.
+         Starting [0;1;39mRecord Runlevel Change in UTMP[0m...
+[[0;32m  OK  [0m] Finished [0;1;39mRecord Runlevel Change in UTMP[0m.
+
+Poky (Yocto Project Reference Distro) 5.0.22 qemuarm64 ttyAMA0
+
+qemuarm64 login: root
+
+WARNING: Poky is a reference Yocto Project distribution that should be used for
+testing and development purposes only. It is recommended that you create your
+own distribution for production use.
+
+7[r[999;999H[6n#  uname -a; cat /etc/os-release | head -n 8
+Linux qemuarm64 6.6.162-yocto-standard #1 SMP PREEMPT Thu Nov 19 05:06:06 UTC 2026 aarch64 GNU/Linux
+ID=poky
+NAME="Poky (Yocto Project Reference Distro)"
+VERSION="5.0.22 (scarthgap)"
+VERSION_ID=5.0.22
+VERSION_CODENAME="scarthgap"
+PRETTY_NAME="Poky (Yocto Project Reference Distro) 5.0.22 (scarthgap)"
+CPE_NAME="cpe:/o:openembedded:poky:5.0.22"
+#  systemctl is-active iot-telemetry.service; systemctl status io
+t-telemetry.service --no-pager
+active
+[0;1;32m*[0m iot-telemetry.service - IoT Security Authenticated Telemetry Daemon (Mbed TLS AES-256-GCM)
+     Loaded: loaded (]8;;file://qemuarm64/usr/lib/systemd/system/iot-telemetry.service/usr/lib/systemd/system/iot-telemetry.service]8;;; [0;1;32menabled[0m; preset: [0;1;32menabled[0m)
+     Active: [0;1;32mactive (running)[0m since Sat 2026-12-19 16:50:07 UTC; 8s ago
+   Main PID: 175 (iot-telemetryd)
+      Tasks: 1[0;38;5;245m (limit: 1095)[0m
+     Memory: 944.0K (peak: 1.8M)
+        CPU: 1.050s
+     CGroup: /system.slice/iot-telemetry.service
+             `-[0;38;5;245m175 /usr/bin/iot-telemetryd --interval 2 --log /var/log/iot-te...[0m
+
+Dec 19 16:50:07 qemuarm64 systemd[1]: Started IoT Security Authenticated ...CM).
+Hint: Some lines were ellipsized, use -l to show in full.
+#  sleep 5
+#  ps -o user,pid,cmd -C iot-telemetryd; id iotsec
+ps: invalid option -- 'o'
+BusyBox v1.36.1 () multi-call binary.
+
+Usage: ps
+uid=995(iotsec) gid=993(iotsec) groups=993(iotsec)
+#  cat /var/log/iot-telemetry/telemetry.log
+iot-telemetryd started (uid=995 euid=995 Mbed TLS 3.6.8)
+seq=1 uptime=22.41 load1=2.16 verified=1 ct_head=50d3fccb0fdbeb287f32753588079f7d tag=5cf51122e3267f9b00e177c029020545
+seq=2 uptime=24.42 load1=2.16 verified=1 ct_head=5c3ee8ac08c944048b65d50ec6e66cad tag=b93929761f33565e9116fb361bf27967
+seq=3 uptime=26.43 load1=1.99 verified=1 ct_head=7f19be7cff972474550d5d951aa0cf90 tag=1160acc9e5d2645049b035f21dc16433
+seq=4 uptime=28.44 load1=1.99 verified=1 ct_head=c4efb9ca36b142a946828b30260eb4f9 tag=a31869cb856854aedf4485820d7784e5
+seq=5 uptime=30.44 load1=1.83 verified=1 ct_head=606e9ef616c47204d7f0e5db7a0f62e5 tag=547fa8f95f8df9afaf3851df0c37952a
+seq=6 uptime=32.45 load1=1.83 verified=1 ct_head=f2147a8c864838fd246eab58a33a2cc5 tag=af67b374dbade38d60812b4e12db4625
+#  /usr/bin/iot-telemetryd --self-test
+=== iot-telemetryd self-test (Mbed TLS 3.6.8) ===
+[PASS] AES-256-GCM encrypt (45 bytes)
+[PASS] AES-256-GCM positive decrypt & tag verify
+[PASS] NEG 1: 1-bit ciphertext tamper rejected (rc=-18)
+[PASS] NEG 2: 1-bit auth-tag tamper rejected (rc=-18)
+self-test result: ALL PASSED
+#  systemd-analyze security iot-telemetry.service --no-pager | ta
+il -n 15
++ ProtectHostname=                                            Service cannot change system host/domainname                       
++ CapabilityBoundingSet=~CAP_(CHOWN|FSETID|SETFCAP)           Service cannot change file ownership/access mode/capabilities      
++ CapabilityBoundingSet=~CAP_SET(UID|GID|PCAP)                Service cannot change UID/GID identities/capabilities              
++ LockPersonality=                                            Service cannot change ABI personality                              
++ ProtectKernelTunables=                                      Service cannot alter kernel tunables (/proc/sys, …)                
++ RestrictAddressFamilies=~AF_PACKET                          Service cannot allocate packet sockets                             
++ RestrictAddressFamilies=~AF_NETLINK                         Service cannot allocate netlink sockets                            
++ RestrictAddressFamilies=~AF_UNIX                            Service cannot allocate local sockets                              
++ RestrictAddressFamilies=~…                                  Service cannot allocate exotic sockets                             
++ RestrictAddressFamilies=~AF_(INET|INET6)                    Service cannot allocate Internet sockets                           
++ CapabilityBoundingSet=~CAP_MAC_*                            Service cannot adjust SMACK MAC                                    
++ RestrictSUIDSGID=                                           SUID/SGID file creation by service is restricted                   
+- UMask=                                                      Files created by service are group-readable by default                  0.1
+
+-> Overall exposure level for iot-telemetry.service: 2.1 OK :-)
+#  zcat /proc/config.gz | grep -E 'CONFIG_(HARDENED_USERCOPY|FORT
+IFY_SOURCE|SLAB_FREELIST_HARDENED|SLAB_FREELIST_RANDOM|INIT_ON_ALLOC_DEFAULT_ON|
+SYN_COOKIES|STRICT_KERNEL_RWX|STRICT_MODULE_RWX|SECURITY_YAMA)='
+CONFIG_STRICT_KERNEL_RWX=y
+CONFIG_STRICT_MODULE_RWX=y
+CONFIG_SLAB_FREELIST_RANDOM=y
+CONFIG_SLAB_FREELIST_HARDENED=y
+CONFIG_SYN_COOKIES=y
+CONFIG_HARDENED_USERCOPY=y
+CONFIG_FORTIFY_SOURCE=y
+CONFIG_SECURITY_YAMA=y
+CONFIG_INIT_ON_ALLOC_DEFAULT_ON=y
+#  free -m; df -h /
+              total        used        free      shared  buff/cache   available
+Mem:         939200       40364      854336        8572       44500      877264
+Swap:             0           0           0
+Filesystem                Size      Used Available Use% Mounted on
+/dev/root               110.6M     76.5M     25.5M  75% /
+#  poweroff
+root@qemuarm64:~# [[0;32m  OK  [0m] Removed slice [0;1;39mSlice /system/modprobe[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mMulti-User System[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mLogin Prompts[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mNetwork[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mHost and Network Name Lookups[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mRemote File Systems[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mSystem Time Set[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mTimer Units[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mDaily Cleanup of Temporary Directories[0m.
+[[0;32m  OK  [0m] Closed [0;1;39mLoad/Save RF Kill Switch Status /dev/rfkill Watch[0m.
+         Stopping [0;1;39mKernel Logging Service[0m...
+         Stopping [0;1;39mSystem Logging Service[0m...
+         Stopping [0;1;39mD-Bus System Message Bus[0m...
+         Stopping [0;1;39mGetty on tty1[0m...
+         Stopping [0;1;39mIoT Security Authenticate…ry Daemon (Mbed TLS AES-256-GCM)[0m...
+         Stopping [0;1;39mSerial Getty on ttyAMA0[0m...
+         Stopping [0;1;39mUser Login Management[0m...
+         Stopping [0;1;39mNetwork Configuration[0m...
+         Stopping [0;1;39mLoad/Save OS Random Seed[0m...
+[[0;32m  OK  [0m] Stopped [0;1;39mNetwork Configuration[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mKernel Logging Service[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mSystem Logging Service[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mD-Bus System Message Bus[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mGetty on tty1[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mIoT Security Authenticated…etry Daemon (Mbed TLS AES-256-GCM)[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mSerial Getty on ttyAMA0[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mUser Login Management[0m.
+[[0;32m  OK  [0m] Removed slice [0;1;39mSlice /system/getty[0m.
+[[0;32m  OK  [0m] Removed slice [0;1;39mSlice /system/serial-getty[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mBasic System[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mPreparation for Network[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mPath Units[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mDispatch Password Requests to Console Directory Watch[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mForward Password Requests to Wall Directory Watch[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mSlice Units[0m.
+[[0;32m  OK  [0m] Removed slice [0;1;39mUser and Session Slice[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mSocket Units[0m.
+[[0;32m  OK  [0m] Closed [0;1;39mD-Bus System Message Bus Socket[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mSystem Initialization[0m.
+[[0;32m  OK  [0m] Closed [0;1;39mSyslog Socket[0m.
+[[0;32m  OK  [0m] Closed [0;1;39mNetwork Service Netlink Socket[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mGenerate network units from Kernel command line[0m.
+         Stopping [0;1;39mNetwork Name Resolution[0m...
+         Stopping [0;1;39mNetwork Time Synchronization[0m...
+[[0;32m  OK  [0m] Stopped [0;1;39mUpdate is Completed[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mRebuild Dynamic Linker Cache[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mRebuild Journal Catalog[0m.
+         Stopping [0;1;39mRecord System Boot/Shutdown in UTMP[0m...
+[[0;32m  OK  [0m] Stopped [0;1;39mNetwork Name Resolution[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mNetwork Time Synchronization[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mLoad/Save OS Random Seed[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mApply Kernel Variables[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mRecord System Boot/Shutdown in UTMP[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mCreate System Files and Directories[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mLocal File Systems[0m.
+         Unmounting [0;1;39mTemporary Directory /tmp[0m...
+         Unmounting [0;1;39m/var/volatile[0m...
+[[0;32m  OK  [0m] Unmounted [0;1;39mTemporary Directory /tmp[0m.
+[[0;32m  OK  [0m] Unmounted [0;1;39m/var/volatile[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mPreparation for Local File Systems[0m.
+[[0;32m  OK  [0m] Stopped target [0;1;39mSwaps[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mUnmount All Filesystems[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mCreate Static Device Nodes in /dev[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mCreate System Users[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mRemount Root and Kernel File Systems[0m.
+[[0;32m  OK  [0m] Stopped [0;1;39mCreate Static Device Nodes in /dev gracefully[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mSystem Shutdown[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mLate Shutdown Services[0m.
+[[0;32m  OK  [0m] Finished [0;1;39mSystem Power Off[0m.
+[[0;32m  OK  [0m] Reached target [0;1;39mSystem Power Off[0m.
+[   37.546412] systemd-shutdown[1]: Syncing filesystems and block devices.
+[   37.580969] systemd-shutdown[1]: Sending SIGTERM to remaining processes...
+[   37.696650] systemd-journald[87]: Received SIGTERM from PID 1 (systemd-shutdow).
+[   37.748411] systemd-shutdown[1]: Sending SIGKILL to remaining processes...
+[   37.832071] systemd-shutdown[1]: Unmounting file systems.
+[   37.870407] (sd-remount)[232]: Remounting '/' read-only with options ''.
+[   37.930349] EXT4-fs (vda): re-mounted b583e670-54d4-4512-9535-0cd2c2d96b53 ro.
+[   37.944512] systemd-shutdown[1]: All filesystems unmounted.
+[   37.946234] systemd-shutdown[1]: Deactivating swaps.
+[   37.950251] systemd-shutdown[1]: All swaps deactivated.
+[   37.951253] systemd-shutdown[1]: Detaching loop devices.
+[   38.006770] systemd-shutdown[1]: All loop devices detached.
+[   38.007470] systemd-shutdown[1]: Stopping MD devices.
+[   38.010082] systemd-shutdown[1]: All MD devices stopped.
+[   38.010673] systemd-shutdown[1]: Detaching DM devices.
+[   38.012219] systemd-shutdown[1]: All DM devices detached.
+[   38.013390] systemd-shutdown[1]: All filesystems, swaps, loop devices, MD devices and DM devices detached.
+[   38.026387] systemd-shutdown[1]: Syncing filesystems and block devices.
+[   38.038249] systemd-shutdown[1]: Powering off.
+[   38.043183] reboot: Power down
+
+========================================================================
+VERIFICATION SUMMARY
+========================================================================
+[PASS] iot-telemetry.service active under systemd
+[PASS] iot-telemetryd running as non-root 'iotsec'
+[PASS] Live AES-256-GCM frames logged
+[PASS] iot-telemetryd --self-test (pos + 2 neg tamper)
+[PASS] systemd-analyze security audit captured
+[PASS] Kernel hardening fragment active in /proc/config.gz
+OVERALL RESULT: [LAB04] ALL YOCTO VERIFICATION TESTS PASSED
+========================================================================

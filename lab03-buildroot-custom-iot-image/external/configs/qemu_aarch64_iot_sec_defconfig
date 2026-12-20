@@ -1,0 +1,38 @@
+# Architecture
+BR2_aarch64=y
+BR2_cortex_a57=y
+
+# Prebuilt Bootlin external toolchain (fast & reproducible)
+BR2_TOOLCHAIN_EXTERNAL=y
+BR2_TOOLCHAIN_EXTERNAL_BOOTLIN=y
+BR2_TOOLCHAIN_EXTERNAL_BOOTLIN_AARCH64_GLIBC_STABLE=y
+
+# Security hardening flags for target userspace
+BR2_SSP_STRONG=y
+BR2_RELRO_FULL=y
+BR2_FORTIFY_SOURCE_2=y
+
+# System configuration & read-only rootfs
+BR2_TARGET_GENERIC_HOSTNAME="iot-sec-br2"
+BR2_TARGET_GENERIC_ISSUE="Lab 03 - Hardened Embedded Linux (Buildroot BR2_EXTERNAL)"
+# BR2_TARGET_GENERIC_REMOUNT_ROOTFS_RW is not set
+BR2_TARGET_GENERIC_GETTY_PORT="ttyAMA0"
+BR2_ROOTFS_USERS_TABLES="$(BR2_EXTERNAL_IOT_SEC_BR2_PATH)/board/iot-sec/users_table.txt"
+BR2_ROOTFS_OVERLAY="$(BR2_EXTERNAL_IOT_SEC_BR2_PATH)/board/iot-sec/rootfs-overlay"
+BR2_ROOTFS_POST_BUILD_SCRIPT="$(BR2_EXTERNAL_IOT_SEC_BR2_PATH)/board/iot-sec/post-build.sh"
+
+# Linux kernel (reusing Buildroot's QEMU aarch64 virt config)
+BR2_LINUX_KERNEL=y
+BR2_LINUX_KERNEL_USE_CUSTOM_CONFIG=y
+BR2_LINUX_KERNEL_CUSTOM_CONFIG_FILE="board/qemu/aarch64-virt/linux.config"
+BR2_LINUX_KERNEL_NEEDS_HOST_OPENSSL=y
+
+# Security & custom BR2_EXTERNAL telemetry package
+BR2_PACKAGE_MBEDTLS=y
+BR2_PACKAGE_IOT_TELEMETRY=y
+
+# Minimal ext4 rootfs image
+BR2_TARGET_ROOTFS_EXT2=y
+BR2_TARGET_ROOTFS_EXT2_4=y
+BR2_TARGET_ROOTFS_EXT2_SIZE="32M"
+# BR2_TARGET_ROOTFS_TAR is not set

@@ -1,0 +1,1 @@
+iotsec -1 iotsec -1 * /nonexistent /bin/false - IoT Telemetry Service
